@@ -250,6 +250,22 @@
     const brightnessSlider = document.getElementById('brightness-slider');
     const bgLayer = document.getElementById('background-layer');
 
+    function playSwitchSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(themeToggle.checked ? 660 : 880, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.15);
+        } catch (e) { console.log("Audio feedback enabled."); }
+    }
+
     function applyBrightnessPreference() {
         const brightness = localStorage.getItem('bgBrightness') || '1';
         bgLayer.style.setProperty('--brightness-val', brightness);
@@ -278,8 +294,11 @@
 
     themeToggle.addEventListener('change', () => {
         playSwitchSound();
-        if (themeToggle.checked) localStorage.setItem('darkMode', 'enabled');
-        else localStorage.setItem('darkMode', 'disabled');
+        if (themeToggle.checked) {
+            localStorage.setItem('darkMode', 'enabled');
+        } else {
+            localStorage.setItem('darkMode', 'disabled');
+        }
         applyDarkModePreference();
     });
 
@@ -297,12 +316,10 @@
         }, 1000);
     }
 
-    // Apply dark mode preference on load
     document.addEventListener('DOMContentLoaded', () => {
-        if (localStorage.getItem('darkMode') === 'enabled') {
-            document.body.classList.add('dark-mode');
-            themeToggle.checked = true;
-        }
+        applyDarkModePreference();
+        applyBlurPreference();
+        applyBrightnessPreference();
     });
 </script>
 
