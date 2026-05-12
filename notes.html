@@ -213,6 +213,13 @@
             }
         }
 
+        /* Night Shift Mode Filter */
+        body.night-shift-active .notes-grid, 
+        body.night-shift-active .search-container {
+            filter: sepia(30%) hue-rotate(-10deg) saturate(1.1);
+            transition: filter 0.5s ease;
+        }
+
         /* Custom Modal Styles */
         .custom-modal {
             display: none;
@@ -264,6 +271,11 @@
     <div class="header">
         <h1>📚 Notes Library</h1>
         <div style="display: flex; gap: 10px; align-items: center;">
+            <div style="padding: 8px 12px; background: var(--secondary); border-radius: 5px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: white; font-size: 0.85rem; margin-bottom: 0;">
+                    <input type="checkbox" id="night-shift-toggle"> Night Shift
+                </label>
+            </div>
             <button class="reset-btn" onclick="resetProgress()">Reset All Progress</button>
             <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
         </div>
@@ -395,6 +407,18 @@
     </div>
 
     <script>
+        const nightShiftToggle = document.getElementById('night-shift-toggle');
+
+        function applyNightShiftPreference() {
+            if (localStorage.getItem('nightShift') === 'enabled') {
+                document.body.classList.add('night-shift-active');
+                if (nightShiftToggle) nightShiftToggle.checked = true;
+            } else {
+                document.body.classList.remove('night-shift-active');
+                if (nightShiftToggle) nightShiftToggle.checked = false;
+            }
+        }
+
         function filterNotes() {
             const searchTerm = document.getElementById('search-bar').value.toLowerCase();
             const cards = document.getElementsByClassName('note-card');
@@ -447,6 +471,16 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('darkMode') === 'enabled') {
                 document.body.classList.add('dark-mode');
+            }
+
+            applyNightShiftPreference();
+
+            if (nightShiftToggle) {
+                nightShiftToggle.addEventListener('change', () => {
+                    if (nightShiftToggle.checked) localStorage.setItem('nightShift', 'enabled');
+                    else localStorage.setItem('nightShift', 'disabled');
+                    applyNightShiftPreference();
+                });
             }
 
             // Load Read Progress

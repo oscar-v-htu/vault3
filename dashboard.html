@@ -76,6 +76,18 @@
 
         .nav-btn:hover { background: var(--accent); }
 
+        .whatsapp-btn {
+            background: #25d366;
+            color: white !important;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+        .whatsapp-btn:hover { background: #128c7e; transform: scale(1.02); }
+
         /* Main Content */
         .main-content {
             margin-left: 290px;
@@ -521,11 +533,17 @@
     <div style="margin-top: 50px;">
         <div style="margin-bottom: 15px; padding: 10px; background: var(--secondary); border-radius: 5px;">
             <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: white; font-size: 0.9rem;">
+                <input type="checkbox" id="night-shift-toggle"> Night Shift
+            </label>
+        </div>
+        <div style="margin-bottom: 15px; padding: 10px; background: var(--secondary); border-radius: 5px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: white; font-size: 0.9rem;">
                 <input type="checkbox" id="timed-mode-toggle"> Timed Mode (30s / Question)
             </label>
         </div>
         <p>Total Mastery: <span id="mastery-percent">0%</span></p>
-        <button class="nav-btn" style="margin-top: 50px; background: var(--error);" onclick="logout()">Log Out</button>
+        <button class="nav-btn whatsapp-btn" onclick="shareToWhatsApp()">📲 Share to Classmates</button>
+        <button class="nav-btn" style="margin-top: 10px; background: var(--error);" onclick="logout()">Log Out</button>
     </div>
 </div>
 
@@ -1322,6 +1340,7 @@
     // Dark Mode Logic for dashboard.html
     const darkModeToggle = document.getElementById('dark-mode-toggle');
     const blurToggle = document.getElementById('blur-toggle');
+    const nightShiftToggle = document.getElementById('night-shift-toggle');
     const brightnessSlider = document.getElementById('brightness-slider');
     const bgLayer = document.getElementById('background-layer');
 
@@ -1338,6 +1357,16 @@
         } else {
             bgLayer.classList.remove('blurred');
             blurToggle.checked = false;
+        }
+    }
+
+    function applyNightShiftPreference() {
+        if (localStorage.getItem('nightShift') === 'enabled') {
+            document.body.classList.add('night-shift-active');
+            nightShiftToggle.checked = true;
+        } else {
+            document.body.classList.remove('night-shift-active');
+            nightShiftToggle.checked = false;
         }
     }
 
@@ -1363,6 +1392,12 @@
                 setTimeout(() => toast.style.display = 'none', 800);
             }, 4000);
         }
+    }
+
+    function shareToWhatsApp() {
+        const url = "https://oscar-v-htu.github.io/Study-vault1/";
+        const text = `Hey! Check out the General Arts Study Vault 📚. It's an awesome study portal for our Economics, Government, and Literature courses. Join here: ${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function logout() {
@@ -1398,6 +1433,12 @@
         applyBlurPreference();
     });
 
+    nightShiftToggle.addEventListener('change', () => {
+        if (nightShiftToggle.checked) localStorage.setItem('nightShift', 'enabled');
+        else localStorage.setItem('nightShift', 'disabled');
+        applyNightShiftPreference();
+    });
+
     brightnessSlider.addEventListener('input', () => {
         const val = brightnessSlider.value;
         localStorage.setItem('bgBrightness', val);
@@ -1407,6 +1448,7 @@
     applyDarkModePreference(); // Apply preference on initial load
     applyBlurPreference(); // Apply blur on load
     applyBrightnessPreference(); // Apply brightness on load
+    applyNightShiftPreference(); // Apply night shift on load
     checkWelcomeToast(); // Run welcome logic
 </script>
 

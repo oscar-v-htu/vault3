@@ -68,6 +68,12 @@
             margin: 50px auto;
             max-width: 600px;
         }
+
+        /* Night Shift Mode Filter for viewer content */
+        body.night-shift-active #viewer-container {
+            filter: sepia(30%) hue-rotate(-10deg) saturate(1.1);
+            transition: filter 0.5s ease;
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -75,6 +81,11 @@
     <div class="toolbar">
         <a href="notes.html" class="back-btn">← Back to Library</a>
         <div class="note-title" id="display-title">Reading Note...</div>
+        <div style="margin-right: 15px; padding: 5px 12px; background: #34495e; border-radius: 5px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: white; font-size: 0.85rem; font-weight: bold; margin-bottom: 0;">
+                <input type="checkbox" id="night-shift-toggle"> Night Shift
+            </label>
+        </div>
         <button class="back-btn" onclick="window.print()" style="margin-left: 10px; background: #27ae60;">Print Note</button>
     </div>
     
@@ -88,6 +99,30 @@
         const file = params.get('file');
         const container = document.getElementById('viewer-container');
         const loader = document.getElementById('loading-indicator');
+
+        // Night Shift Persistence Logic
+        const nightShiftToggle = document.getElementById('night-shift-toggle');
+
+        function applyNightShiftPreference() {
+            if (localStorage.getItem('nightShift') === 'enabled') {
+                document.body.classList.add('night-shift-active');
+                if (nightShiftToggle) nightShiftToggle.checked = true;
+            } else {
+                document.body.classList.remove('night-shift-active');
+                if (nightShiftToggle) nightShiftToggle.checked = false;
+            }
+        }
+
+        // Apply preference immediately
+        applyNightShiftPreference();
+
+        if (nightShiftToggle) {
+            nightShiftToggle.addEventListener('change', () => {
+                if (nightShiftToggle.checked) localStorage.setItem('nightShift', 'enabled');
+                else localStorage.setItem('nightShift', 'disabled');
+                applyNightShiftPreference();
+            });
+        }
 
         if (file) {
             const fileName = decodeURIComponent(file);
@@ -127,6 +162,7 @@
                         <p>The file <strong>"${fileName}"</strong> might be missing or corrupted.</p>
                         <p style="font-size: 0.9rem; color: #ccc;">Error Details: ${err.message}</p>
                         <a href="notes.html" class="back-btn" style="display: inline-block; margin-top: 20px;">Try another note</a>
+                        <a href="https://www.google.com/search?q=filetype:pdf+%22${encodeURIComponent(fileName.replace('.pdf', ''))}%22" target="_blank" class="back-btn" style="display: inline-block; margin-top: 20px; background: #3498db; margin-left: 10px;">Search for this PDF</a>
                     </div>
                 `;
             });
