@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Academic Notes Library</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --light: #f4f7f6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            background-color: #e0f2f7; /* Glowing background */
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 4px); /* Subtle pattern */
+            margin: 0;
+            padding: 40px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+        }
+        .back-btn {
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .back-btn:hover { background: var(--accent); }
+        .reset-btn {
+            padding: 12px 25px;
+            background: var(--error);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .reset-btn:hover { background: #c0392b; }
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .note-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.6), 0 0 35px rgba(52, 152, 219, 0.3); /* Stronger glow for cards */
+            border: 1px solid rgba(52, 152, 219, 0.1); /* Subtle border */
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: pulse-glow-card 3s infinite alternate ease-in-out; /* Apply animation */
+        }
+        .note-card:hover { 
+            transform: translateY(-12px); 
+            box-shadow: 0 0 40px rgba(52, 152, 219, 1), 0 0 75px rgba(52, 152, 219, 0.8) !important;
+        }
+        .note-card h3 { color: var(--primary); margin-top: 0; }
+        .note-icon { font-size: 3rem; margin-bottom: 15px; display: block; }
+        .view-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .download-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: var(--success);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .download-btn:hover { background: #219150; }
+        .search-container {
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+        #search-bar {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #search-bar:focus {
+            border-color: var(--accent);
+        }
+        /* Read Progress Bar Styles */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            transition: width 0.5s ease-out;
+        }
+        .progress-text {
+            font-size: 0.75rem;
+            color: var(--secondary);
+            margin-top: 5px;
+        }
+
+        @keyframes pulse-glow-card {
+            from {
+                box-shadow: 0 0 20px rgba(52, 152, 219, 0.6), 0 0 35px rgba(52, 152, 219, 0.3);
+            }
+            to {
+                box-shadow: 0 0 30px rgba(52, 152, 219, 0.8), 0 0 50px rgba(52, 152, 219, 0.5); /* Even stronger glow */
+            }
+        }
+
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px);
+            color: #e0e0e0;
+        }
+        body.dark-mode .header {
+            border-bottom-color: #666;
+        }
+        body.dark-mode .back-btn {
+            background: #333;
+            color: #e0e0e0;
+        }
+        body.dark-mode .back-btn:hover {
+            background: var(--accent);
+        }
+        body.dark-mode .note-card {
+            background: #2a2a2a;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.4), 0 0 35px rgba(52, 152, 219, 0.2);
+            border-color: rgba(52, 152, 219, 0.1);
+        }
+        body.dark-mode .note-card:hover {
+            box-shadow: 0 0 40px rgba(52, 152, 219, 0.9), 0 0 75px rgba(52, 152, 219, 0.6) !important;
+        }
+        body.dark-mode .note-card h3 {
+            color: #e0e0e0;
+        }
+        body.dark-mode .progress-bar-container {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        body.dark-mode .progress-text {
+            color: #bbb;
+        }
+        body.dark-mode .note-card p {
+            color: #bbb;
+        }
+        body.dark-mode .view-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #e0e0e0;
+        }
+        body.dark-mode .view-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        body.dark-mode .download-btn {
+            background: #1e8449;
+        }
+        body.dark-mode .download-btn:hover {
+            background: var(--success);
+        }
+        body.dark-mode #search-bar {
+            background: #333;
+            border-color: #555;
+            color: #e0e0e0;
+        }
+        body.dark-mode #search-bar::placeholder {
+            color: #aaa;
+        }
+        body.dark-mode @keyframes pulse-glow-card {
+            from {
+                box-shadow: 0 0 20px rgba(52, 152, 219, 0.4), 0 0 35px rgba(52, 152, 219, 0.2);
+            }
+            to {
+                box-shadow: 0 0 30px rgba(52, 152, 219, 0.6), 0 0 50px rgba(52, 152, 219, 0.3); /* Even stronger glow */
+            }
+        }
+
+        /* Custom Modal Styles */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        .custom-modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+        .dark-mode .custom-modal-content {
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+        }
+        .modal-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal-btn.cancel { background: #eee; color: #333; }
+        .modal-btn.cancel:hover { background: #ddd; }
+        .dark-mode .modal-btn.cancel { background: #444; color: #e0e0e0; }
+        .modal-btn.confirm { background: var(--error); color: white; }
+        .modal-btn.confirm:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Notes Library</h1>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="reset-btn" onclick="resetProgress()">Reset All Progress</button>
+            <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+    <div class="search-container">
+        <input type="text" id="search-bar" placeholder="Search by subject or keyword..." onkeyup="filterNotes()">
+    </div>
+    <div class="notes-grid">
+        <div class="note-card">
+            <span class="note-icon">📖</span>
+            <h3>Elements of Literature</h3>
+            <p>Detailed elements and fundamental concepts by Prof. NK.</p>
+            <a href="viewer.html?file=9150_PROF.NK%20(ELEMENTS%20OF%20LITERATURE).pdf" class="view-btn">Read Note</a>
+            <a href="9150_PROF.NK%20(ELEMENTS%20OF%20LITERATURE).pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">☀️</span>
+            <h3>African Kills Her Sun</h3>
+            <p>Literary analysis of the short story by Ken Saro-Wiwa.</p>
+            <a href="viewer.html?file=African%20Kills%20Her%20Sun.pdf" class="view-btn">Read Note</a>
+            <a href="African%20Kills%20Her%20Sun.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">🗳️</span>
+            <h3>Political Parties Sec 1</h3>
+            <p>Chapter 5: Section 1 notes on party functions and organization.</p>
+            <a href="viewer.html?file=ch%205%20-%20political%20parties%20-%20sec%201%20notes%20%5BCompatibility%20Mode%5D.pdf" class="view-btn">Read Note</a>
+            <a href="ch%205%20-%20political%20parties%20-%20sec%201%20notes%20%5BCompatibility%20Mode%5D.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">📋</span>
+            <h3>Literary Definitions</h3>
+            <p>Key terms and definitions used in literary analysis.</p>
+            <a href="viewer.html?file=Definitions.pdf" class="view-btn">Read Note</a>
+            <a href="Definitions.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">🏛️</span>
+            <h3>Pol. Parties (Global)</h3>
+            <p>Government: Principles and structures of global political parties.</p>
+            <a href="viewer.html?file=Government%3A%20Political%20Parties.pdf" class="view-btn">Read Note</a>
+            <a href="Government%3A%20Political%20Parties.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">🔖</span>
+            <h3>Literature LMD 1</h3>
+            <p>Introduction to Literature LMD 1 course (2024-2025).</p>
+            <a href="viewer.html?file=Introduction%20to%20Literature%20LMD%201%20(2024-2025)3.pdf" class="view-btn">Read Note</a>
+            <a href="Introduction%20to%20Literature%20LMD%201%20(2024-2025)3.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">🖋️</span>
+            <h3>Literature Sec 1</h3>
+            <p>New Learning Material Section 1 for Year 1 students.</p>
+            <a href="viewer.html?file=Literature-In-English_New_LM_Y1_Section-1.pdf" class="view-btn">Read Note</a>
+            <a href="Literature-In-English_New_LM_Y1_Section-1.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">📉</span>
+            <h3>Market Equilibrium</h3>
+            <p>Market Equilibrium and Price Control Analysis.</p>
+            <a href="viewer.html?file=Market%20Equilibrium.pdf" class="view-btn">Read Note</a>
+            <a href="Market%20Equilibrium.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">📊</span>
+            <h3>Economics Module 08</h3>
+            <p>Advanced study of Market Equilibrium (Module 08).</p>
+            <a href="viewer.html?file=Module08.pdf" class="view-btn">Read Note</a>
+            <a href="Module08.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">⚖️</span>
+            <h3>POL 424</h3>
+            <p>Government: Influence and power in political systems.</p>
+            <a href="viewer.html?file=POL%20424.pdf" class="view-btn">Read Note</a>
+            <a href="POL%20424.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">📘</span>
+            <h3>Parties Handbook</h3>
+            <p>Political Parties Programme Handbook (EISA No 18).</p>
+            <a href="viewer.html?file=Political-Parties-Programme-Handbook-No-18-EISA.pdf" class="view-btn">Read Note</a>
+            <a href="Political-Parties-Programme-Handbook-No-18-EISA.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+        <div class="note-card">
+            <span class="note-icon">📈</span>
+            <h3>Market Forces</h3>
+            <p>Session 2: Forces of Demand, Supply, and Equilibrium.</p>
+            <a href="viewer.html?file=Session%202%20-%20Market%20Forces%20of%20Demand%2C%20Supply%2C%20%26%20Equilibrium.pdf" class="view-btn">Read Note</a>
+            <a href="Session%202%20-%20Market%20Forces%20of%20Demand%2C%20Supply%2C%20%26%20Equilibrium.pdf" download class="download-btn">Download PDF</a>
+            <div class="progress-bar-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% Read</div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="custom-modal">
+        <div class="custom-modal-content">
+            <h3>Confirm Reset</h3>
+            <p>Are you sure you want to reset all reading progress? This action cannot be undone.</p>
+            <div class="modal-btns">
+                <button class="modal-btn cancel" onclick="closeResetModal()">Cancel</button>
+                <button class="modal-btn confirm" onclick="confirmReset()">Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filterNotes() {
+            const searchTerm = document.getElementById('search-bar').value.toLowerCase();
+            const cards = document.getElementsByClassName('note-card');
+
+            for (let i = 0; i < cards.length; i++) {
+                const title = cards[i].querySelector('h3').innerText.toLowerCase();
+                const description = cards[i].querySelector('p').innerText.toLowerCase();
+
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    cards[i].style.display = "";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+
+        function resetProgress() {
+            document.getElementById('reset-modal').style.display = 'block';
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').style.display = 'none';
+        }
+
+        function confirmReset() {
+            // Clear localStorage keys for pdf progress
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('pdf_progress_')) {
+                    localStorage.removeItem(key);
+                }
+            }
+
+            // Update UI immediately
+            document.querySelectorAll('.progress-bar').forEach(bar => bar.style.width = '0%');
+            document.querySelectorAll('.progress-text').forEach(text => text.innerText = '0% Read');
+            
+            closeResetModal();
+        }
+
+        // Close if clicking outside modal content
+        window.addEventListener('click', (event) => {
+            const modal = document.getElementById('reset-modal');
+            if (event.target == modal) {
+                closeResetModal();
+            }
+        });
+
+        // Dark Mode Logic for notes.html
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+
+            // Load Read Progress
+            const noteCards = document.querySelectorAll('.note-card');
+            noteCards.forEach(card => {
+                const link = card.querySelector('a').getAttribute('href');
+                const fileName = new URLSearchParams(link.split('?')[1]).get('file');
+                const progressKey = `pdf_progress_${fileName}`;
+                const savedProgress = parseFloat(localStorage.getItem(progressKey) || '0');
+                
+                const bar = card.querySelector('.progress-bar');
+                const text = card.querySelector('.progress-text');
+                const percentage = Math.round(savedProgress * 100);
+                
+                bar.style.width = percentage + '%';
+                text.innerText = percentage + '% Read';
+            });
+        });
+    </script>
+</body>
+</html>

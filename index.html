@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Login | General Arts Study Vault</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --light: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--light); /* Fallback for no image/dark mode */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-layer {
+            background: url('52881.jpg') no-repeat center center fixed;
+            background-size: cover;
+            transition: filter 0.3s ease, transform 0.5s ease;
+            filter: blur(var(--blur-amount, 0px)) brightness(var(--brightness-val, 1));
+        }
+
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(244, 247, 246, 0.6); /* Light mode overlay */
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 4px);
+            z-index: 1;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 420px;
+            padding: 50px 40px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            box-shadow: 0 0 30px rgba(52, 152, 219, 0.6), 0 0 60px rgba(52, 152, 219, 0.3); /* Default glow */
+            opacity: 0;
+            animation: cardFadeIn 1.2s ease-out forwards, pulse-glow 3s infinite alternate ease-in-out;
+            text-align: center;
+            color: white;
+        }
+        @keyframes cardFadeIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes entry-glow {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 30px rgba(52, 152, 219, 0.5); }
+            to { box-shadow: 0 0 50px rgba(52, 152, 219, 0.8); }
+        }
+
+        h1 { font-size: 1.6rem; margin-bottom: 5px; letter-spacing: 1px; color: white; text-shadow: 0 0 10px rgba(52, 152, 219, 0.5); }
+        .subtitle { font-size: 0.95rem; margin-bottom: 35px; color: #bdc3c7; }
+
+        .form-group { margin-bottom: 22px; text-align: left; }
+        label { display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 600; color: #ecf0f1; }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-btn:hover {
+            background: #2980b9;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.6);
+        }
+
+        /* Stunning Theme Toggle Switch */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 25px;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: #bdc3c7;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255,255,255,0.1);
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px; width: 14px;
+            left: 4px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .dark-mode .theme-switch-wrapper { color: #95a5a6; }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px);
+            background-color: #000;
+        }
+
+        body.dark-mode::before {
+            background: rgba(0, 0, 0, 0.7);
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 4px);
+        }
+
+        .dark-mode .blur-bg {
+            filter: blur(30px) brightness(0.3);
+        }
+
+        .dark-mode .glass-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            box-shadow: 0 0 30px rgba(52, 152, 219, 0.5), 0 0 50px rgba(52, 152, 219, 0.2);
+        }
+
+        .dark-mode h1 {
+            color: #e0e0e0;
+            text-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .dark-mode .subtitle {
+            color: #95a5a6;
+        }
+
+        .dark-mode label {
+            color: #bdc3c7;
+        }
+
+        .dark-mode input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        .dark-mode input:focus {
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h1>GENERAL ARTS STUDY VAULT</h1>
+    <p class="subtitle">Princess | TryHands-On Assessment Hub</p>
+
+    <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+            <label>Student Access Key</label>
+            <input type="text" placeholder="Enter Username" required>
+        </div>
+        <div class="form-group">
+            <label>Mastery Password</label>
+            <input type="password" placeholder="Enter Password" required>
+        </div>
+        <button type="submit" class="login-btn">Enter Study Vault</button>
+
+        <div class="theme-switch-wrapper">
+            <span>Light</span>
+            <label class="switch">
+                <input type="checkbox" id="theme-toggle">
+                <span class="slider"></span>
+            </label>
+            <span>Dark</span>
+        </div>
+        
+        <div class="option-control">
+            <label><input type="checkbox" id="blur-toggle"> Background Blur</label>
+        </div>
+        <div class="option-control">
+            <label style="display: block; margin-bottom: 8px;">Bg Brightness</label>
+            <input type="range" id="brightness-slider" min="0.2" max="1.5" step="0.05" value="1">
+        </div>
+    </form>
+</div>
+
+<div id="background-layer" class="bg-layer"></div>
+
+<script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const blurToggle = document.getElementById('blur-toggle');
+    const brightnessSlider = document.getElementById('brightness-slider');
+    const bgLayer = document.getElementById('background-layer');
+
+    function applyBrightnessPreference() {
+        const brightness = localStorage.getItem('bgBrightness') || '1';
+        bgLayer.style.setProperty('--brightness-val', brightness);
+        brightnessSlider.value = brightness;
+    }
+
+    function applyBlurPreference() {
+        if (localStorage.getItem('bgBlur') === 'enabled') {
+            bgLayer.classList.add('blurred');
+            blurToggle.checked = true;
+        } else {
+            bgLayer.classList.remove('blurred');
+            blurToggle.checked = false;
+        }
+    }
+
+    function applyDarkModePreference() {
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            themeToggle.checked = true;
+        } else {
+            document.body.classList.remove('dark-mode');
+            themeToggle.checked = false;
+        }
+    }
+
+    themeToggle.addEventListener('change', () => {
+        if (themeToggle.checked) localStorage.setItem('darkMode', 'enabled');
+
+    });
+
+    function handleLogin(event) {
+        event.preventDefault();
+        const btn = document.querySelector('.login-btn');
+        btn.innerText = "Synchronizing...";
+        btn.style.background = "#27ae60";
+
+        // Set flag to show welcome toast on the dashboard
+        localStorage.setItem('showLoginToast', 'true');
+        
+        setTimeout(() => {
+            window.location.href = 'dashboard.html';
+        }, 1000);
+    }
+
+    // Apply dark mode preference on load
+    document.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            themeToggle.checked = true;
+        }
+    });
+</script>
+
+</body>
+</html>

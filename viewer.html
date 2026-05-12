@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Note Reader | Study Vault</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', sans-serif; background-color: #525659; }
+        .toolbar { 
+            height: 60px; 
+            background: #2c3e50; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 20px; 
+            color: white; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn { 
+            color: white; 
+            text-decoration: none; 
+            font-weight: bold; 
+            background: #34495e; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .back-btn:hover { background: #3498db; }
+        .note-title { margin-left: 20px; font-size: 1.2rem; font-weight: 600; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        
+        #viewer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .pdf-page {
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+            background: white;
+            position: relative;
+        }
+        canvas { display: block; }
+
+        #loading-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 40px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            margin: 50px auto;
+            max-width: 600px;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="toolbar">
+        <a href="notes.html" class="back-btn">← Back to Library</a>
+        <div class="note-title" id="display-title">Reading Note...</div>
+        <button class="back-btn" onclick="window.print()" style="margin-left: 10px; background: #27ae60;">Print Note</button>
+    </div>
+    
+    <div id="loading-indicator">Opening your study materials...</div>
+    <div id="viewer-container"></div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const params = new URLSearchParams(window.location.search);
+        const file = params.get('file');
+        const container = document.getElementById('viewer-container');
+        const loader = document.getElementById('loading-indicator');
+
+        if (file) {
+            const fileName = decodeURIComponent(file);
+            document.getElementById('display-title').innerText = fileName.replace('.pdf', '');
+            document.title = "Reading: " + fileName;
+
+            // Use a single declaration for the path. 
+            const pdfPath = './' + fileName;
+
+            pdfjsLib.getDocument(pdfPath).promise.then(async (pdf) => {
+                loader.style.display = 'none';
+                
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: 1.5 });
+                    
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'pdf-page';
+                    container.appendChild(pageDiv);
+
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    pageDiv.appendChild(canvas);
+
+                    await page.render({ canvasContext: context, viewport: viewport }).promise;
+                }
+                // Track progress using the decoded fileName to match the library keys
+                setupScrollProgressTracking(fileName);
+            }).catch(err => {
+                console.error('Reader Error:', err);
+                loader.style.display = 'none';
+                container.innerHTML = `
+                    <div class="error-message">
+                        <h2>Oops! We couldn't open this note.</h2>
+                        <p>The file <strong>"${fileName}"</strong> might be missing or corrupted.</p>
+                        <p style="font-size: 0.9rem; color: #ccc;">Error Details: ${err.message}</p>
+                        <a href="notes.html" class="back-btn" style="display: inline-block; margin-top: 20px;">Try another note</a>
+                    </div>
+                `;
+            });
+        } else {
+            window.location.href = 'notes.html';
+        }
+
+        // Function to track and save scroll progress to localStorage
+        function setupScrollProgressTracking(fileName) {
+            const localStorageKey = `pdf_progress_${fileName}`;
+            let timeout;
+            window.addEventListener('scroll', () => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    const scrollHeight = document.documentElement.scrollHeight;
+                    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    const clientHeight = document.documentElement.clientHeight;
+
+                    let progress = 0;
+                    if (scrollHeight > clientHeight) {
+                        progress = scrollTop / (scrollHeight - clientHeight);
+                    }
+                    progress = Math.min(1, Math.max(0, progress));
+                    localStorage.setItem(localStorageKey, progress);
+                }, 200);
+            });
+        }
+    </script>
+</body>
+</html>

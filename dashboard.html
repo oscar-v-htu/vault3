@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Academic Mastery Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --light: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            color: var(--primary); /* Default text color */
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--light);
+        }
+
+        /* Dedicated Background Layer for Blurring */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)), url('52881.jpg') no-repeat center center fixed;
+            background-size: cover;
+            transition: filter 0.3s ease, transform 0.5s ease;
+            filter: blur(var(--blur-amount, 0px)) brightness(var(--brightness-val, 1));
+        }
+
+        .bg-layer.blurred {
+            --blur-amount: 12px;
+            transform: scale(1.05); /* Slight scale to prevent white edges during blur */
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.25); /* Increased transparency for clarity */
+            backdrop-filter: blur(8px); /* Slightly less blur to show background more */
+            border-right: 1px solid rgba(255, 255, 255, 0.4); /* More defined border */
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1); /* Soft shadow */
+            height: 100vh;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .sidebar h2 { border-bottom: 2px solid var(--accent); padding-bottom: 10px; color: white; text-shadow: 0 0 5px rgba(255,255,255,0.3); }
+
+        .nav-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: var(--secondary);
+            border: none;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover { background: var(--accent); }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 290px;
+            padding: 40px;
+            width: 100%;
+        }
+
+        .quiz-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+        }
+
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; font-weight: 600; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover { border-color: var(--accent); background: #ebf5fb; }
+
+        /* Correction Logic Styles */
+        .correct { background-color: var(--success) !important; color: white; border-color: var(--success); }
+        .wrong { background-color: var(--error) !important; color: white; border-color: var(--error); }
+
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .score-board { margin-bottom: 20px; font-size: 1.1rem; color: var(--secondary); }
+
+        /* Summary Screen Styles */
+        .summary-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 6px solid;
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        .summary-item.correct-item { border-color: var(--success); }
+        .summary-item.missed-item { border-color: var(--error); }
+        #summary-details { max-height: 500px; overflow-y: auto; padding: 10px; background: #eee; border-radius: 8px; }
+
+        /* Progress Ring Styles */
+        .progress-ring {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+        }
+        .progress-ring svg { transform: rotate(-90deg); }
+        .progress-ring circle {
+            fill: transparent;
+            stroke-width: 12;
+        }
+        .progress-ring .background { stroke: #ecf0f1; }
+        .progress-ring .progress {
+            stroke: var(--accent);
+            stroke-linecap: round;
+            stroke-dasharray: 408.4; /* 2 * PI * 65 */
+            stroke-dashoffset: 408.4;
+            transition: stroke-dashoffset 1s ease-out;
+        }
+        .progress-ring .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Glowing Box Style for Header */
+        .glowing-box {
+            background: rgba(255, 255, 255, 0.05); /* Slightly transparent white */
+            border-radius: 15px;
+            padding: 25px 35px;
+            box-shadow: 0 0 30px rgba(52, 152, 219, 0.8), 0 0 50px rgba(52, 152, 219, 0.4); /* Enhanced accent color glow */
+            border: 1px solid rgba(52, 152, 219, 0.3); /* Subtle border */
+            animation: pulse-glow 2.5s infinite alternate ease-in-out; /* Apply animation */
+        }
+
+        @keyframes pulse-glow {
+            from {
+                box-shadow: 0 0 30px rgba(52, 152, 219, 0.8), 0 0 50px rgba(52, 152, 219, 0.4);
+            }
+            to {
+                box-shadow: 0 0 40px rgba(52, 152, 219, 1), 0 0 60px rgba(52, 152, 219, 0.6); /* Slightly stronger glow */
+            }
+        }
+        #daily-inspiration {
+            color: var(--secondary);
+            margin-top: 30px;
+            font-size: 1.15rem;
+            color: var(--secondary);
+            text-align: center;
+            font-style: italic;
+        }
+
+        .motivation-quotes {
+            margin: 30px auto;
+            max-width: 650px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), inset 0 0 20px rgba(52, 152, 219, 0.1);
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        #quote-text {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 500;
+            line-height: 1.6;
+            margin: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        #quote-author {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* Golden Pulse Effect for special quotes */
+        @keyframes golden-glow-pulse {
+            from {
+                box-shadow: 0 0 20px rgba(241, 196, 15, 0.4), inset 0 0 10px rgba(241, 196, 15, 0.2);
+                border-color: rgba(241, 196, 15, 0.4);
+            }
+            to {
+                box-shadow: 0 0 40px rgba(241, 196, 15, 0.8), inset 0 0 20px rgba(241, 196, 15, 0.4);
+                border-color: rgba(241, 196, 15, 0.8);
+            }
+        }
+        .motivation-quotes.golden-pulse {
+            animation: golden-glow-pulse 1.5s infinite alternate ease-in-out !important;
+            background: rgba(241, 196, 15, 0.1);
+        }
+        .golden-pulse #quote-text { color: #d4ac0d !important; text-shadow: 0 0 8px rgba(241, 196, 15, 0.3); }
+        .golden-pulse #quote-author { color: #f1c40f !important; }
+        body.dark-mode .motivation-quotes.golden-pulse { background: rgba(241, 196, 15, 0.05); }
+
+        /* Live Billboard Styles */
+        .billboard-container {
+            margin: 40px auto;
+            max-width: 500px;
+            background: rgba(44, 62, 80, 0.9);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .billboard-tag {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        #billboard-text {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 15px 0;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .billboard-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .billboard-btn:hover { background: var(--accent); color: white; }
+
+        /* Quick Quiz Styles within Billboard */
+        .quick-quiz-content {
+            display: none; /* Hidden by default */
+            text-align: center;
+            color: white;
+        }
+        .quick-quiz-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            min-height: 50px; /* Ensure consistent height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quick-quiz-options {
+            display: grid;
+            grid-template-columns: 1fr; /* Stack options vertically for smaller space */
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .quick-quiz-options .option-btn {
+            width: 100%;
+            padding: 8px;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        .quick-quiz-options .option-btn:hover { background: var(--accent); border-color: var(--accent); }
+        .quick-quiz-options .option-btn.correct { background-color: var(--success) !important; border-color: var(--success); }
+        .quick-quiz-options .option-btn.wrong { background-color: var(--error) !important; border-color: var(--error); }
+        .quick-quiz-feedback {
+            font-weight: bold;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+        .quick-quiz-nav-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        .quick-quiz-nav-btn:hover { background: #2980b9; }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            color: #e0e0e0; /* Light text */
+        }
+        body.dark-mode .bg-layer {
+            background: linear-gradient(rgba(26, 37, 47, 0.75), rgba(26, 37, 47, 0.75)), url('52881.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        body.dark-mode .sidebar {
+            background: rgba(0, 0, 0, 0.45); /* Darker, more opaque transparent background */
+            border-right: 1px solid rgba(52, 152, 219, 0.4); /* More defined dark mode border */
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.3); /* Dark mode shadow */
+        }
+        body.dark-mode .sidebar h2 {
+            border-bottom-color: #666;
+        }
+        body.dark-mode .nav-btn {
+            background: #333;
+            color: #e0e0e0;
+        }
+        body.dark-mode .nav-btn:hover {
+            background: var(--accent);
+        }
+        body.dark-mode .quiz-container {
+            background: #2a2a2a;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            color: #e0e0e0;
+        }
+        body.dark-mode .score-board {
+            color: #bbb;
+        }
+        body.dark-mode .option-btn {
+            background: #333;
+            border-color: #555;
+            color: #e0e0e0;
+        }
+        body.dark-mode .option-btn:hover {
+            border-color: var(--accent);
+            background: #444;
+        }
+        body.dark-mode .summary-item {
+            background: #2a2a2a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            color: #e0e0e0;
+        }
+        body.dark-mode #summary-details {
+            background: #333;
+        }
+        body.dark-mode .progress-ring .background {
+            stroke: #444;
+        }
+        body.dark-mode .progress-ring .progress {
+            stroke: var(--accent);
+        }
+        body.dark-mode .progress-ring .percentage {
+            color: #e0e0e0;
+        }
+        body.dark-mode .glowing-box {
+            background: rgba(0, 0, 0, 0.2);
+            box-shadow: 0 0 30px rgba(52, 152, 219, 0.5), 0 0 50px rgba(52, 152, 219, 0.2);
+            border-color: rgba(52, 152, 219, 0.2);
+        }
+        body.dark-mode @keyframes pulse-glow {
+            from {
+                box-shadow: 0 0 30px rgba(52, 152, 219, 0.5), 0 0 50px rgba(52, 152, 219, 0.2);
+            }
+            to {
+                box-shadow: 0 0 40px rgba(52, 152, 219, 0.8), 0 0 60px rgba(52, 152, 219, 0.4);
+            }
+        }
+        body.dark-mode #daily-inspiration {
+            color: #bbb;
+        }
+        body.dark-mode .billboard-container {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: #666;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.2);
+        }
+        body.dark-mode .billboard-tag {
+            background: #666;
+        }
+        body.dark-mode .billboard-btn {
+            border-color: #666;
+            color: #ccc;
+        }
+        body.dark-mode .billboard-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+        body.dark-mode .quick-quiz-options .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        body.dark-mode .quick-quiz-options .option-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Custom Modal Styles */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        .custom-modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+            color: var(--primary);
+        }
+        body.dark-mode .custom-modal-content {
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+        }
+        .modal-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal-btn.cancel { background: #eee; color: #333; }
+        .modal-btn.cancel:hover { background: #ddd; }
+        body.dark-mode .modal-btn.cancel { background: #444; color: #e0e0e0; }
+        .modal-btn.confirm { background: var(--error); color: white; }
+        .modal-btn.confirm:hover { background: #c0392b; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div id="background-layer" class="bg-layer"></div>
+
+<div class="sidebar">
+    <h2>EXAMS TO TRY OUT</h2>
+    <button class="nav-btn" onclick="startQuiz('economics')">Economics Analyst</button>
+    <button class="nav-btn" onclick="startQuiz('government')">Government Citizen</button>
+    <button class="nav-btn" onclick="startQuiz('literature')">Literature Scholar</button>
+    <button class="nav-btn" onclick="window.location.href='notes.html'" style="background: #e67e22; margin-top: 20px; font-weight: bold;">📚 Read Notes</button>
+    <div style="margin-top: 20px; margin-bottom: 15px; padding: 10px; background: var(--secondary); border-radius: 5px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: white; font-size: 0.9rem;">
+            <input type="checkbox" id="dark-mode-toggle"> Dark Mode
+        </label>
+    </div>
+    <div style="margin-bottom: 15px; padding: 10px; background: var(--secondary); border-radius: 5px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: white; font-size: 0.9rem;">
+            <input type="checkbox" id="blur-toggle"> Background Blur
+        </label>
+    </div>
+    <div style="margin-bottom: 15px; padding: 10px; background: var(--secondary); border-radius: 5px;">
+        <label style="display: block; color: white; font-size: 0.9rem; margin-bottom: 8px;">Bg Brightness</label>
+        <input type="range" id="brightness-slider" min="0.2" max="1.5" step="0.05" value="1" style="width: 100%; cursor: pointer;">
+    </div>
+    <div style="margin-top: 50px;">
+        <div style="margin-bottom: 15px; padding: 10px; background: var(--secondary); border-radius: 5px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: white; font-size: 0.9rem;">
+                <input type="checkbox" id="timed-mode-toggle"> Timed Mode (30s / Question)
+            </label>
+        </div>
+        <p>Total Mastery: <span id="mastery-percent">0%</span></p>
+        <button class="nav-btn" style="margin-top: 50px; background: var(--error);" onclick="logout()">Log Out</button>
+    </div>
+</div>
+
+<div class="main-content">
+    <div id="welcome-screen" class="header">
+        <div class="glowing-box">
+            <h1>GENERAL ARTS STUDY VAULT</h1>
+            <p>Princess | TryHands-On Assessment & Resource Hub</p>
+        </div>
+        <p id="daily-inspiration"></p>
+        
+        <div class="billboard-container">
+            <div id="billboard-ad-content">
+                <div class="billboard-tag">Featured Resource</div>
+                <div id="billboard-text">Loading featured notes...</div>
+                <button class="billboard-btn" onclick="window.location.href='notes.html'">Go to Library →</button>
+                <button class="billboard-btn" style="margin-left: 10px;" onclick="startQuickQuiz()">Try Quick Quiz</button>
+            </div>
+
+            <div id="quick-quiz-content" class="quick-quiz-content">
+                <div class="quick-quiz-question" id="quick-quiz-question"></div>
+                <div class="quick-quiz-options" id="quick-quiz-options"></div>
+                <div class="quick-quiz-feedback" id="quick-quiz-feedback"></div>
+                <button class="quick-quiz-nav-btn" id="quick-quiz-next-btn" style="display: none;" onclick="loadRandomQuickQuizQuestion()">Next Question</button>
+                <button class="quick-quiz-nav-btn" style="margin-left: 10px;" onclick="endQuickQuiz()">Back to Billboard</button>
+            </div>
+        </div>
+        <div class="motivation-quotes" id="inspiration-billboard">
+            <div id="quote-text">"Loading inspiration..."</div>
+            <div id="quote-author"></div>
+        </div>
+    </div>
+
+    <div id="summary-screen" style="display: none;">
+        <h1>Session Summary Report</h1>
+        <div class="quiz-container" style="text-align: center;">
+            <div class="progress-ring">
+                <svg width="150" height="150">
+                    <circle class="background" cx="75" cy="75" r="65"></circle>
+                    <circle id="summary-progress-circle" class="progress" cx="75" cy="75" r="65"></circle>
+                </svg>
+                <div id="summary-progress-text" class="percentage">0%</div>
+            </div>
+            <div id="summary-stats" style="font-size: 1.5rem; margin-bottom: 20px; font-weight: bold; color: var(--primary);"></div>
+            <div id="summary-details">
+                <!-- Detailed results populated via JS -->
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button id="retry-missed-btn" class="nav-btn" style="margin-top:20px; width: auto; padding: 12px 30px; background: var(--success);" onclick="retryMissed()" data-html2canvas-ignore>Review Missed Questions</button>
+                <button class="nav-btn" style="margin-top:20px; width: auto; padding: 12px 30px;" onclick="downloadPDF()" data-html2canvas-ignore>Download PDF</button>
+                <button class="nav-btn" style="margin-top:20px; width: auto; padding: 12px 30px;" onclick="location.reload()" data-html2canvas-ignore>Return to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-ui" style="display: none;">
+        <div class="score-board">
+            Score: <span id="current-score">0</span> | Question: <span id="q-number">1</span>/<span id="total-q">100</span>
+            <span id="timer-display" style="float: right; color: var(--error); font-weight: bold; display: none;">Time: 30s</span>
+        </div>
+        <div class="quiz-container">
+            <div class="question-text" id="question">Loading...</div>
+            <div class="options-grid" id="options">
+                </div>
+            <div id="feedback" class="feedback-area"></div>
+            <button id="next-btn" class="nav-btn" style="margin-top:20px; display:none;" onclick="loadNextQuestion()">Next Question</button>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logout-modal" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3>Confirm Logout</h3>
+        <p>Are you sure you want to log out of the Study Vault?</p>
+        <div class="modal-btns">
+            <button class="modal-btn cancel" onclick="closeLogoutModal()">Cancel</button>
+            <button class="modal-btn confirm" onclick="confirmLogout()">Log Out</button>
+        </div>
+    </div>
+</div>
+
+<div id="welcome-toast" class="toast-notification">✨ Welcome back, Princess! Study Vault Synchronized.</div>
+
+<script>
+    // Data Storage
+    const quizData = {
+        economics: {
+            keys: ["B", "C", "B", "B", "C", "C", "A", "C", "B", "C", "C", "B", "C", "C", "B", "C", "B", "C", "B", "A", "B", "B", "B", "B", "C", "B", "C", "A", "B", "A", "B", "C", "B", "B", "C", "C", "B", "A", "C", "C", "B", "C", "A", "B", "B", "B", "B", "B", "C", "B", "B", "B", "B", "B", "B", "B", "C", "C", "C", "B", "B", "B", "A", "C", "A", "B", "C", "B", "B", "B", "B", "A", "B", "B", "C", "B", "B", "C", "B", "A", "B", "B", "B", "B", "B", "B", "B", "B", "A", "A", "B", "B", "B", "A", "B", "B", "B", "A", "A", "B"],
+            questions: [
+                { q: "The fundamental economic problem that involves the limited nature of society's resources is:", o: ["A. Inflation", "B. Scarcity", "C. Choice", "D. Scale of preference"] },
+                { q: "The reward for the factor of production known as 'Capital' is:", o: ["A. Wages", "B. Rent", "C. Interest", "D. Profit"] },
+                { q: "A situation where the government's total expenditures exceed its total revenue is called a:", o: ["A. Budget Surplus", "B. Budget Deficit", "C. Balanced Budget", "D. Trade Deficit"] },
+                { q: "The Law of Diminishing Marginal Utility states that as more units of a good are consumed:", o: ["A. Total utility decreases", "B. Extra satisfaction from each unit decreases", "C. Price falls", "D. Income increases"] },
+                { q: "Which of the following is a characteristic of a perfect competition market?", o: ["A. Single seller", "B. Differentiated products", "C. Large number of buyers and sellers", "D. Barriers to entry"] },
+                { q: "An example of a 'Giffen good' is one where demand increases when:", o: ["A. Income rises", "B. Price of substitute falls", "C. Price of the good rises", "D. Price of the good falls"] },
+                { q: "In National Income accounting, GDP stands for:", o: ["A. Gross Domestic Product", "B. General Domestic Profit", "C. Gross Development Plan", "D. General Demand Price"] },
+                { q: "Which of the following is a function of a Central Bank?", o: ["A. Accepting public deposits", "B. Lending to individuals", "C. Issuing legal tender", "D. Selling insurance"] },
+                { q: "Inflation caused by an increase in the cost of raw materials and wages is:", o: ["A. Demand-pull", "B. Cost-push", "C. Hyperinflation", "D. Imported inflation"] },
+                { q: "The basic economic questions are answered by the price mechanism in a:", o: ["A. Command economy", "B. Subsistence economy", "C. Market economy", "D. Mixed economy"] },
+                { q: "A production possibility curve that is concave to the origin indicates:", o: ["A. Constant opportunity costs", "B. Decreasing opportunity costs", "C. Increasing opportunity costs", "D. Zero costs"] },
+                { q: "The \"Invisible Hand\" concept was popularized by:", o: ["A. David Ricardo", "B. Adam Smith", "C. John Keynes", "D. Thomas Malthus"] },
+                { q: "Which causes a rightward shift in the demand curve for a normal good?", o: ["A. Decrease in income", "B. Increase in price of the good", "C. Increase in consumer income", "D. Decrease in population"] },
+                { q: "The price elasticity of demand for a necessity is usually:", o: ["A. Perfectly elastic", "B. Unitary elastic", "C. Inelastic", "D. Highly elastic"] },
+                { q: "\"Scale of Preference\" helps a consumer to:", o: ["A. Avoid paying tax", "B. Rank wants in order of importance", "C. Calculate profit", "D. Increase supply"] },
+                { q: "A firm’s average cost is at its minimum when it is equal to:", o: ["A. Marginal revenue", "B. Total cost", "C. Marginal cost", "D. Fixed cost"] },
+                { q: "The utility derived from the last unit of a commodity consumed is:", o: ["A. Total utility", "B. Marginal utility", "C. Average utility", "D. Ordinal utility"] },
+                { q: "Which of the following is a direct tax?", o: ["A. Excise duty", "B. Value Added Tax", "C. Personal Income Tax", "D. Import duty"] },
+                { q: "\"Standard of Living\" is often measured using:", o: ["A. Total GDP", "B. Real GDP per capita", "C. Literacy rate", "D. Unemployment rate"] },
+                { q: "A \"Price Floor\" is a:", o: ["A. Minimum price set by government", "B. Maximum price set by government", "C. Equilibrium price", "D. Black market price"] },
+                { q: "The main objective of a private firm is:", o: ["A. Social welfare", "B. Profit maximization", "C. Price stability", "D. Reducing unemployment"] },
+                { q: "Which of the following is an example of a \"Joint Demand\"?", o: ["A. Tea and Coffee", "B. Car and Petrol", "C. Pen and Pencil", "D. Beef and Mutton"] },
+                { q: "The total amount of money in circulation in an economy is:", o: ["A. Bank rate", "B. Money supply", "C. Legal tender", "D. Liquidity ratio"] },
+                { q: "A country has a \"Comparative Advantage\" in production if it:", o: ["A. Produces more than others", "B. Has the lowest opportunity cost", "C. Uses more labor", "D. Uses more capital"] },
+                { q: "\"Real Income\" is nominal income adjusted for:", o: ["A. Savings", "B. Taxes", "C. Inflation", "D. Interest rates"] },
+                { q: "The major source of government revenue in most oil-producing developing countries is:", o: ["A. Personal tax", "B. Petroleum profit tax", "C. Poll tax", "D. VAT"] },
+                { q: "Which of the following is a component of the \"Tertiary Sector\"?", o: ["A. Farming", "B. Mining", "C. Banking", "D. Construction"] },
+                { q: "A budget is \"Balanced\" when:", o: ["A. Revenue = Expenditure", "B. Revenue > Expenditure", "C. Debt = Assets", "D. Imports = Exports"] },
+                { q: "\"Devaluation\" of a currency means:", o: ["A. Increase in value", "B. Intentional reduction in value against other currencies", "C. Market-driven fall in value", "D. Removal of coins from circulation"] },
+                { q: "The \"Malthusian Theory\" of population is concerned with:", o: ["A. Population and food supply", "B. Migration", "C. Urbanization", "D. Birth control technology"] },
+                { q: "\"Division of Labor\" is primarily limited by:", o: ["A. Government policy", "B. The extent of the market", "C. The number of machines", "D. Worker's health"] },
+                { q: "The equilibrium price is the price at which:", o: ["A. Demand exceeds supply", "B. Supply exceeds demand", "C. Quantity demanded equals quantity supplied", "D. Sellers make the most profit"] },
+                { q: "An increase in the bank rate by the Central Bank is intended to:", o: ["A. Encourage borrowing", "B. Reduce money supply", "C. Increase inflation", "D. Lower interest rates"] },
+                { q: "\"Variable Costs\" are costs that:", o: ["A. Never change", "B. Change with the level of output", "C. Are paid only once", "D. Include rent and insurance"] },
+                { q: "The \"Labor Force\" of a country consists of:", o: ["A. Everyone in the country", "B. Only those with jobs", "C. People aged 15-64 who are willing and able to work", "D. Children and the elderly"] },
+                { q: "A \"Monopoly\" is a market structure with:", o: ["A. Many sellers", "B. Two sellers", "C. A single seller", "D. No sellers"] },
+                { q: "\"Balance of Payments\" is a record of:", o: ["A. Internal trade only", "B. Economic transactions between a country and the rest of the world", "C. Government debt", "D. Individual bank balances"] },
+                { q: "\"Opportunity Cost\" is also known as:", o: ["A. Real cost", "B. Money cost", "C. Fixed cost", "D. Variable cost"] },
+                { q: "The most liquid asset in the banking system is:", o: ["A. Buildings", "B. Treasury bills", "C. Cash", "D. Stocks"] },
+                { q: "\"Deflation\" leads to a:", o: ["A. Rise in prices", "B. Fall in the value of money", "C. Rise in the value of money", "D. General increase in employment"] },
+                { q: "A \"Capitalist\" economy is also known as a:", o: ["A. Planned economy", "B. Free market economy", "C. Socialist economy", "D. Traditional economy"] },
+                { q: "\"Elasticity of Supply\" measures the responsiveness of quantity supplied to:", o: ["A. Income", "B. Demand", "C. Price", "D. Taste"] },
+                { q: "The primary reason for international trade is:", o: ["A. Differences in resource endowment", "B. Similarity in tastes", "C. Political unity", "D. Use of the same currency"] },
+                { q: "\"Value Added Tax (VAT)\" is an example of:", o: ["A. Direct tax", "B. Indirect tax", "C. Progressing tax", "D. Wealth tax"] },
+                { q: "In a general partnership, the liability of the partners is usually:", o: ["A. Limited", "B. Unlimited", "C. Fixed", "D. Zero"] },
+                { q: "\"Under-population\" exists when:", o: ["A. There are too many people", "B. Resources are more than enough for the population", "C. The birth rate is zero", "D. People are leaving the country"] },
+                { q: "The \"Production Function\" shows the relationship between:", o: ["A. Price and quantity", "B. Input and output", "C. Demand and supply", "D. Cost and revenue"] },
+                { q: "\"Public Finance\" deals with:", o: ["A. Private bank accounts", "B. Government revenue and expenditure", "C. Stock market trading", "D. International aid"] },
+                { q: "A \"Conglomerate\" merger occurs between firms:", o: ["A. In the same industry", "B. In different stages of production", "C. In unrelated industries", "D. Owned by the government"] },
+                { q: "The \"Human Development Index (HDI)\" includes:", o: ["A. Only GDP", "B. Life expectancy, education, and per capita income", "C. Only the number of hospitals", "D. Military strength"] },
+                { q: "A \"Normal Good\" is a good whose demand:", o: ["A. Falls as income rises", "B. Rises as income rises", "C. Stays same", "D. Is always zero"] },
+                { q: "\"Utility\" in economics means:", o: ["A. Usefulness", "B. Satisfaction derived from consumption", "C. Price of a good", "D. Durability"] },
+                { q: "A \"Command Economy\" is controlled by:", o: ["A. Private individuals", "B. The State", "C. Foreign investors", "D. Religious leaders"] },
+                { q: "The slope of a normal demand curve is:", o: ["A. Positive", "B. Negative", "C. Zero", "D. Infinite"] },
+                { q: "\"Liquidity\" refers to:", o: ["A. The amount of water in a product", "B. Ease of converting an asset to cash", "C. High inflation", "D. Bankruptcy"] },
+                { q: "\"Cross Elasticity of Demand\" measures the response of Good X to a price change in:", o: ["A. Good X", "B. Good Y", "C. Income", "D. Weather"] },
+                { q: "\"Macroeconomics\" focuses on:", o: ["A. Individual firms", "B. Individual consumers", "C. The whole economy", "D. A single market"] },
+                { q: "\"Microeconomics\" focuses on:", o: ["A. National income", "B. Inflation", "C. Individual units and markets", "D. Global trade"] },
+                { q: "\"Fiscal Policy\" involves the use of:", o: ["A. Interest rates", "B. Money supply", "C. Government spending and taxation", "D. Exchange rates"] },
+                { q: "\"Monetary Policy\" is managed by the:", o: ["A. Ministry of Finance", "B. Central Bank", "C. Commercial Banks", "D. Parliament"] },
+                { q: "A \"Trade Surplus\" occurs when:", o: ["A. Imports > Exports", "B. Exports > Imports", "C. Revenue = Cost", "D. Taxes are low"] },
+                { q: "\"Fixed Costs\" are also called:", o: ["A. Prime costs", "B. Overhead costs", "C. Sunk costs", "D. Total costs"] },
+                { q: "The formula for Total Cost is:", o: ["A. Fixed Cost + Variable Cost", "B. Fixed Cost - Variable Cost", "C. Price x Quantity", "D. Revenue / Output"] },
+                { q: "\"Price Leadership\" is a feature of:", o: ["A. Perfect competition", "B. Monopoly", "C. Oligopoly", "D. Monopolistic competition"] },
+                { q: "A \"Public Good\" is:", o: ["A. Non-excludable and non-rivalrous", "B. Sold in the market", "C. Only for the rich", "D. Produced by one person"] },
+                { q: "\"Effective Demand\" is demand backed by:", o: ["A. Desire", "B. Ability to pay", "C. Government", "D. Supply"] },
+                { q: "The \"Law of Supply\" states that as price rises:", o: ["A. Supply falls", "B. Supply stays same", "C. Quantity supplied rises", "D. Demand rises"] },
+                { q: "\"Indifference Curves\" show combinations of goods that give:", o: ["A. Different satisfaction", "B. The same level of satisfaction", "C. No satisfaction", "D. Maximum profit"] },
+                { q: "\"Economic Growth\" is an increase in:", o: ["A. Population", "B. Real GDP over time", "C. Prices", "D. Imports"] },
+                { q: "\"Legal Tender\" is:", o: ["A. Any form of payment", "B. Money that must be accepted by law", "C. Gold only", "D. Credit cards"] },
+                { q: "\"Consumer Sovereignty\" means:", o: ["A. The King decides what to buy", "B. Consumers determine what is produced", "C. Prices are fixed by the state", "D. There is no choice"] },
+                { q: "\"Diminishing Returns\" occurs in the:", o: ["A. Short run", "B. Long run", "C. Market period", "D. Secular period"] },
+                { q: "\"Perfectly Inelastic Demand\" has an elasticity coefficient of:", o: ["A. 1", "B. 0", "C. Infinity", "D. >1"] },
+                { q: "\"Cartels\" are common in:", o: ["A. Agriculture", "B. Oligopoly", "C. Perfect competition", "D. Retail"] },
+                { q: "\"National Debt\" is the total money owed by:", o: ["A. Households", "B. Firms", "C. The Government", "D. Foreigners"] },
+                { q: "\"Direct Labor\" is labor used in:", o: ["A. Administration", "B. Actual production", "C. Marketing", "D. Legal work"] },
+                { q: "\"Transfer Payments\" include:", o: ["A. Wages", "B. Pensions and unemployment benefits", "C. Profits", "D. Rent"] },
+                { q: "\"Structural Unemployment\" is caused by:", o: ["A. Lack of demand", "B. Seasonal changes", "C. Changes in technology or industry structure", "D. Moving between jobs"] },
+                { q: "\"Frictional Unemployment\" is:", o: ["A. Permanent", "B. Short-term while switching jobs", "C. Caused by recession", "D. Caused by machines"] },
+                { q: "\"Hidden Unemployment\" is also known as:", o: ["A. Disguised unemployment", "B. Voluntary unemployment", "C. Real unemployment", "D. Underemployment"] },
+                { q: "\"Globalization\" refers to:", o: ["A. Local trade", "B. Economic integration of world markets", "C. High tariffs", "D. Isolationism"] },
+                { q: "\"Terms of Trade\" is the ratio of:", o: ["A. Import prices to export prices", "B. Export prices to import prices", "C. Population to land", "D. Debt to GDP"] },
+                { q: "\"Protectionism\" uses:", o: ["A. Free trade", "B. Tariffs and quotas", "C. Low taxes", "D. Open borders"] },
+                { q: "\"Foreign Direct Investment (FDI)\" involves:", o: ["A. Buying foreign stocks", "B. Setting up physical business operations abroad", "C. Government loans", "D. Foreign aid"] },
+                { q: "\"The World Bank\" primarily provides:", o: ["A. Short-term currency stabilization", "B. Long-term development loans", "C. Military aid", "D. Emergency food"] },
+                { q: "\"The IMF\" focuses on:", o: ["A. Poverty reduction", "B. Global monetary cooperation and balance of payments", "C. Education", "D. Farming"] },
+                { q: "\"Capital Gains Tax\" is a tax on:", o: ["A. Monthly salary", "B. Profit from selling assets", "C. Goods bought abroad", "D. Water bills"] },
+                { q: "\"Progressive Tax\" means:", o: ["A. Everyone pays the same", "B. Tax rate increases as income increases", "C. Rich pay less", "D. Poor pay more"] },
+                { q: "\"Regressive Tax\" means:", o: ["A. Tax rate decreases as income increases", "B. Rich pay more", "C. Everyone is happy", "D. Tax is zero"] },
+                { q: "\"Proportional Tax\" means:", o: ["A. Rate is the same for all income levels", "B. Tax is based on height", "C. Tax changes daily", "D. Only firms pay"] },
+                { q: "\"The Multiplier Effect\" explains how:", o: ["A. Prices double", "B. Initial investment leads to a larger increase in national income", "C. Population grows", "D. Taxes are collected"] },
+                { q: "\"Propensity to Consume\" is the:", o: ["A. Desire to eat", "B. Ratio of consumption to income", "C. Ability to shop", "D. Fear of spending"] },
+                { q: "\"Nominal GDP\" is measured at:", o: ["A. Constant prices", "B. Current prices", "C. Future prices", "D. Black market prices"] },
+                { q: "\"Real GDP\" is measured at:", o: ["A. Constant prices", "B. Current prices", "C. High prices", "D. Low prices"] },
+                { q: "\"Par Value\" of a currency is its:", o: ["A. Market value", "B. Officially determined value", "C. Value in 1900", "D. Value after inflation"] },
+                { q: "\"Subsidy\" is a:", o: ["A. Tax on goods", "B. Payment by government to reduce production costs", "C. Fine", "D. Loan"] },
+                { q: "\"Price Ceiling\" often leads to:", o: ["A. Surplus", "B. Shortage", "C. High profits", "D. Equilibrium"] },
+                { q: "\"Elasticity of 1\" is called:", o: ["A. Unitary", "B. Inelastic", "C. Elastic", "D. Perfect"] },
+                { q: "\"Factors of Production\" are:", o: ["A. Land, Labor, Capital, Entrepreneurship", "B. Goods and Services", "C. Money and Gold", "D. Buyers and Sellers"] },
+                { q: "\"Economics\" is best defined as the study of:", o: ["A. How to make money", "B. How society manages its scarce resources", "C. Stock markets", "D. Banking"] }
+            ]
+        },
+        government: {
+            keys: ["B", "C", "A", "B", "C", "B", "B", "A", "A", "C", "C", "B", "B", "B", "C", "C", "B", "C", "B", "B", "B", "A", "B", "C", "C", "B", "B", "B", "B", "B", "B", "C", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "A", "A", "B", "B", "B", "B", "B", "B", "C", "C", "B", "B", "B", "B", "B", "A", "A", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "A", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B"],
+            questions: [
+                { q: "The supreme authority of a state to make and enforce laws within its territory is:", o: ["A. Legitimacy", "B. Sovereignty", "C. Colonialism", "D. Liberalism"] },
+                { q: "Which organ of government is responsible for the 'Interpretation of Laws'?", o: ["A. The Legislature", "B. The Executive", "C. The Judiciary", "D. The Civil Service"] },
+                { q: "In a Unitary system of government, political power is:", o: ["A. Concentrated in the central government", "B. Shared equally", "C. Held by traditional rulers", "D. Distributed to regions"] },
+                { q: "The primary goal of a Political Party is to:", o: ["A. Influence policy through protests", "B. Contest elections to gain power", "C. Interpret the constitution", "D. Provide social amenities"] },
+                { q: "The 'Rule of Law' implies that:", o: ["A. The military is above the law", "B. Only the poor obey the law", "C. The law is supreme and applies to all", "D. The President is the law"] },
+                { q: "Which international body has the primary responsibility for global peace?", o: ["A. UN General Assembly", "B. UN Security Council", "C. WTO", "D. IMF"] },
+                { q: "A constitution that is difficult to amend is described as:", o: ["A. Flexible", "B. Rigid", "C. Unwritten", "D. Unitary"] },
+                { q: "The 'elective principle' was first introduced in Nigeria by the:", o: ["A. Clifford Constitution", "B. Richards Constitution", "C. Macpherson Constitution", "D. Lyttelton Constitution"] },
+                { q: "The policy of 'Indirect Rule' in British West Africa was associated with:", o: ["A. Lord Lugard", "B. Herbert Macaulay", "C. Nnamdi Azikiwe", "D. Ahmadu Bello"] },
+                { q: "Which of these is a way of acquiring citizenship?", o: ["A. Renunciation", "B. Deprivation", "C. Naturalization", "D. Deportation"] },
+                { q: "A \"Confederation\" is a system where:", o: ["A. The center is supreme", "B. Power is shared", "C. States delegate limited power to the center", "D. The military rules"] },
+                { q: "\"Gerrymandering\" involves:", o: ["A. Lobbying", "B. Manipulating electoral boundaries", "C. Appointing judges", "D. Impeachment"] },
+                { q: "The \"Ombudsman\" is established to:", o: ["A. Prosecute criminals", "B. Protect citizens against administrative injustice", "C. Draft budgets", "D. Command the army"] },
+                { q: "A major advantage of a \"Multi-party system\" is:", o: ["A. It is cheap", "B. It provides a wider range of choices", "C. One-party rule", "D. No disagreements"] },
+                { q: "\"Delegated Legislation\" refers to laws made by:", o: ["A. The Supreme Court", "B. The Legislature", "C. Administrative bodies", "D. The UN"] },
+                { q: "The 1979 Constitution of Nigeria replaced the:", o: ["A. Monarchy with Republic", "B. Unitary with Federalism", "C. Parliamentary with Presidential", "D. Military with Diarchy"] },
+                { q: "\"Diplomatic Immunity\" means a foreign diplomat:", o: ["A. Is above home laws", "B. Cannot be arrested in the host country", "C. Can vote", "D. Needs no passport"] },
+                { q: "The \"Veto Power\" in the UN Security Council is held by:", o: ["A. Secretary-General", "B. General Assembly", "C. Five permanent members", "D. ICJ"] },
+                { q: "\"Franchise\" or \"Suffrage\" refers to the:", o: ["A. Right to sell goods", "B. Right to vote", "C. Power to sentence", "D. Duty to pay tax"] },
+                { q: "The main function of the \"Civil Service Commission\" is to:", o: ["A. Organize elections", "B. Recruit and discipline civil servants", "C. Make laws", "D. Manage reserves"] },
+                { q: "\"Constitutionalism\" refers to the principle that:", o: ["A. Change laws yearly", "B. Government power is limited by law", "C. Absolute power", "D. Only lawyers rule"] },
+                { q: "\"Separation of Powers\" was popularized by:", o: ["A. Montesquieu", "B. Thomas Hobbes", "C. Karl Marx", "D. Adam Smith"] },
+                { q: "A \"Bicameral Legislature\" consists of:", o: ["A. One house", "B. Two houses", "C. Military", "D. No power"] },
+                { q: "In a Parliamentary system, the \"Head of Government\" is the:", o: ["A. Monarch", "B. President", "C. Prime Minister", "D. Chief Justice"] },
+                { q: "\"Universal Adult Suffrage\" means:", o: ["A. Graduates vote", "B. Taxpayers vote", "C. All qualified adults vote", "D. Only men vote"] },
+                { q: "The \"Judicial Service Commission\" is responsible for:", o: ["A. Passing laws", "B. Appointment and discipline of judges", "C. Execution", "D. Funding parties"] },
+                { q: "A \"Referendum\" is a process where:", o: ["A. President appoints", "B. Citizens vote directly on an issue", "C. Military take-over", "D. Judges decide winners"] },
+                { q: "A feature of a \"Confederal\" system is:", o: ["A. Strong center", "B. Right of units to secede", "C. National police", "D. No regions"] },
+                { q: "The \"Commonwealth of Nations\" is made up of:", o: ["A. French colonies", "B. British colonies", "C. South Americans", "D. Europeans"] },
+                { q: "A \"Public Corporation\" is established to:", o: ["A. Make profit", "B. Provide essential services", "C. Compete with military", "D. Organize festivals"] },
+                { q: "A \"State\" is a political entity characterized by:", o: ["A. Population and wealth", "B. Territory, population, and sovereignty", "C. Military and religion", "D. Technology"] },
+                { q: "The \"Executive\" branch:", o: ["A. Makes laws", "B. Interprets laws", "C. Implements laws", "D. Punishes offenders"] },
+                { q: "\"Fascism\" is an ideology that emphasizes:", o: ["A. Individual freedom", "B. Totalitarian nationalism", "C. Classless society", "D. Religious rule"] },
+                { q: "\"Communism\" advocates for:", o: ["A. Private ownership", "B. State ownership of all means of production", "C. High taxes", "D. Monarchical rule"] },
+                { q: "The \"Cabinet\" in a Presidential system is responsible to:", o: ["A. The Parliament", "B. The President", "C. The Supreme Court", "D. The Electorate"] },
+                { q: "\"Public Opinion\" is:", o: ["A. The view of the President", "B. The collective view of citizens on an issue", "C. Military secrets", "D. Secret laws"] },
+                { q: "A \"Pressure Group\" uses \"Lobbying\" to:", o: ["A. Win elections", "B. Influence legislators", "C. Arrest criminals", "D. Overthrow government"] },
+                { q: "\"Decentralization\" means:", o: ["A. Taking all power to the center", "B. Sharing power with local units", "C. Abolishing government", "D. One-man rule"] },
+                { q: "The \"Bill of Rights\" protects:", o: ["A. Government property", "B. Fundamental human rights", "C. Military equipment", "D. Tax records"] },
+                { q: "\"Dictatorship\" is characterized by:", o: ["A. Free speech", "B. Absolute power in one person or group", "C. Regular elections", "D. Independent courts"] },
+                { q: "A \"Coup d'etat\" is:", o: ["A. A peaceful election", "B. Sudden, often violent, overthrow of government", "C. A judicial ruling", "D. A law reform"] },
+                { q: "\"Bureaucracy\" is a system of:", o: ["A. Street protests", "B. Administration through officials", "C. Traditional kingship", "D. Direct democracy"] },
+                { q: "\"Anarchy\" is a state of:", o: ["A. Perfect order", "B. Absence of government or law", "C. Strong military rule", "D. Foreign occupation"] },
+                { q: "\"The Electorate\" refers to:", o: ["A. Politicians", "B. Eligible voters", "C. Civil servants", "D. Police officers"] },
+                { q: "A \"Mandate\" in politics is:", o: ["A. A court order", "B. Authority given by voters to a representative", "C. A tax bill", "D. A military rank"] },
+                { q: "\"Coalition Government\" occurs when:", o: ["A. One party wins all", "B. Two or more parties join to form a government", "C. The military rules with civilians", "D. There are no parties"] },
+                { q: "\"Nepotism\" is the practice of:", o: ["A. Fair recruitment", "B. Favoring relatives in appointments", "C. Paying taxes", "D. Studying abroad"] },
+                { q: "The \"ECOWAS\" was established in:", o: ["A. 1960", "B. 1975", "C. 1999", "D. 2005"] },
+                { q: "The \"African Union\" (AU) headquarters is in:", o: ["A. Lagos", "B. Addis Ababa", "C. Cairo", "D. Nairobi"] },
+                { q: "\"Impeachment\" is the:", o: ["A. Death of a leader", "B. Formal process of removing a high official from office", "C. Winning of an election", "D. Promotion of a judge"] },
+                { q: "\"Nationalism\" is:", o: ["A. Hatred for others", "B. Devotion to one's nation and its interests", "C. Selling national secrets", "D. Living abroad"] },
+                { q: "\"The Civil Service\" is:", o: ["A. The Army", "B. Non-political administrative body of government", "C. The Police", "D. Political party members"] },
+                { q: "\"Judicial Review\" is the power of:", o: ["A. Police to arrest", "B. Courts to declare laws unconstitutional", "C. President to pardon", "D. People to protest"] },
+                { q: "\"Direct Democracy\" originated in:", o: ["A. USA", "B. Ancient Greece", "C. Britain", "D. China"] },
+                { q: "\"Sovereignty\" resides in the:", o: ["A. Police", "B. Constitution/The State", "C. Rich people", "D. Foreign countries"] },
+                { q: "\"A Manifesto\" is a:", o: ["A. Secret plan", "B. Document outlining a party's goals", "C. List of prisoners", "D. Map"] },
+                { q: "\"Local Government\" is the:", o: ["A. Highest tier", "B. Lowest tier of government for local needs", "C. Military government", "D. Judiciary"] },
+                { q: "\"Freetown\" is the capital of:", o: ["A. Ghana", "B. Sierra Leone", "C. Gambia", "D. Liberia"] },
+                { q: "The \"OAU\" was founded in:", o: ["A. 1945", "B. 1963", "C. 1990", "D. 2002"] },
+                { q: "\"Democracy\" is defined as government of the people by:", o: ["A. Abraham Lincoln", "B. Winston Churchill", "C. Nelson Mandela", "D. Lugard"] },
+                { q: "\"A Unitary Constitution\" is best for:", o: ["A. Small, homogeneous countries", "B. Large, diverse countries", "C. Empires", "D. War zones"] },
+                { q: "\"Checks and Balances\" ensures:", o: ["A. One branch is supreme", "B. No branch exceeds its power", "C. More money for politicians", "D. Fewer laws"] },
+                { q: "\"A Secular State\" is one that:", o: ["A. Has no religion", "B. Recognizes no official state religion", "C. Is ruled by priests", "D. Bans religion"] },
+                { q: "\"The Civil Service\" must be:", o: ["A. Partisan", "B. Neutral", "C. Temporary", "D. Noisy"] },
+                { q: "\"Recall\" is a process to remove:", o: ["A. The President", "B. A Legislator by their constituency", "C. A Judge", "D. The Police Chief"] },
+                { q: "\"Propaganda\" is used to:", o: ["A. Tell the truth", "B. Influence public opinion via biased information", "C. Teach math", "D. Stop crime"] },
+                { q: "\"Diplomacy\" is the:", o: ["A. Act of war", "B. Management of international relations", "C. Study of rocks", "D. Space travel"] },
+                { q: "\"Bi-party system\" has:", o: ["A. No parties", "B. One party", "C. Two dominant parties", "D. Ten parties"] },
+                { q: "\"The Fourth Estate\" refers to:", o: ["A. The Army", "B. The Judiciary", "C. The Media", "D. The Police"] },
+                { q: "\"A Republic\" is a state where the head of state is:", o: ["A. A King", "B. Not a monarch (usually a President)", "C. A Priest", "D. A General"] },
+                { q: "\"GATT\" evolved into:", o: ["A. UN", "B. WTO", "C. NATO", "D. OPEC"] },
+                { q: "\"The Cold War\" was between:", o: ["A. USA and China", "B. USA and USSR", "C. Britain and France", "D. Africa and Europe"] },
+                { q: "\"Zionism\" is associated with:", o: ["A. Egypt", "B. Israel", "C. Iran", "D. Iraq"] },
+                { q: "\"Apartheid\" was a policy in:", o: ["A. Nigeria", "B. South Africa", "C. Kenya", "D. Ghana"] },
+                { q: "\"Magna Carta\" was signed in:", o: ["A. 1215", "B. 1776", "C. 1914", "D. 1945"] },
+                { q: "\"Protocol\" in government refers to:", o: ["A. Official etiquette", "B. A computer virus", "C. A tax", "D. A building"] },
+                { q: "\"A Quorum\" is the:", o: ["A. Maximum number", "B. Minimum number of members needed to conduct business", "C. Total budget", "D. Voting age"] },
+                { q: "\"A Motion\" in parliament is a:", o: ["A. Dance", "B. Formal proposal for discussion", "C. Walk-out", "D. Fight"] },
+                { q: "\"Prerogative of Mercy\" is the power to:", o: ["A. Arrest", "B. Pardon a convicted person", "C. Steal", "D. Make war"] },
+                { q: "\"Human Rights\" are:", o: ["A. Earned", "B. Inherent to all humans", "C. For adults only", "D. Given by the police"] },
+                { q: "\"A Biometric Register\" prevents:", o: ["A. Eating", "B. Double voting/electoral fraud", "C. Driving", "D. Sleeping"] },
+                { q: "\"A Bye-election\" is held when:", o: ["A. A term ends", "B. A seat becomes vacant mid-term", "C. There is a coup", "D. It rains"] },
+                { q: "\"The Mace\" is the symbol of authority in:", o: ["A. The Court", "B. The Legislature", "C. The Army", "D. The Church"] },
+                { q: "\"A Hansard\" is the:", o: ["A. Speaker", "B. Official report of parliamentary proceedings", "C. Door keeper", "D. Flag"] },
+                { q: "\"The Speaker\" is the presiding officer of:", o: ["A. The Cabinet", "B. The House of Representatives", "C. The Supreme Court", "D. The UN"] },
+                { q: "\"Constitutional Amendment\" is the:", o: ["A. Tearing of the book", "B. Alteration of the constitution", "C. Burning of laws", "D. Writing of a poem"] },
+                { q: "\"Autocracy\" is rule by:", o: ["A. Many", "B. One person with absolute power", "C. The rich", "D. The poor"] },
+                { q: "\"Plutocracy\" is rule by:", o: ["A. The wise", "B. The wealthy", "C. The military", "D. Aliens"] },
+                { q: "\"The Electorate\" exercise their power during:", o: ["A. Sleep", "B. Elections", "C. Parties", "D. War"] },
+                { q: "\"A Unicameral\" system has:", o: ["A. One chamber", "B. Two chambers", "C. Three chambers", "D. No chamber"] },
+                { q: "\"Public Policy\" is:", o: ["A. A secret", "B. Action taken by government to solve problems", "C. A private business plan", "D. A game"] },
+                { q: "\"Red Tapism\" refers to:", o: ["A. Beautiful decorations", "B. Excessive bureaucracy and delay", "C. New roads", "D. Fast service"] },
+                { q: "\"An Ultimatum\" is a:", o: ["A. Gift", "B. Final demand", "C. Hello", "D. Song"] },
+                { q: "\"Territorial Integrity\" means:", o: ["A. Selling land", "B. Protection of a state's borders", "C. Building a park", "D. Farming"] },
+                { q: "\"The Secretary General\" is the head of:", o: ["A. A school", "B. The UN Secretariat", "C. A bank", "D. A farm"] },
+                { q: "\"Neutrality\" in war means:", o: ["A. Fighting both sides", "B. Not taking part", "C. Winning", "D. Losing"] },
+                { q: "\"A Treaty\" is an:", o: ["A. Argument", "B. International agreement", "C. Island", "D. Tree"] },
+                { q: "\"Extradition\" is the:", o: ["A. Killing of a criminal", "B. Handing over a fugitive to another state", "C. Giving money", "D. Marriage"] },
+                { q: "\"The Ballot Box\" is used for:", o: ["A. Storing food", "B. Casting votes", "C. Collecting trash", "D. Keeping water"] },
+                { q: "\"Good Governance\" includes:", o: ["A. Corruption", "B. Transparency and accountability", "C. Poverty", "D. Secrecy"] }
+            ]
+        },
+        literature: {
+            keys: ["B", "B", "B", "B", "B", "B", "B", "B", "B", "A", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "A", "A", "B", "A", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "A", "B"],
+            questions: [
+                { q: "The central character or 'hero' of a literary work is:", o: ["A. Antagonist", "B. Protagonist", "C. Foil", "D. Chorus"] },
+                { q: "When an inanimate object is given human qualities, the device is:", o: ["A. Metaphor", "B. Personification", "C. Simile", "D. Hyperbole"] },
+                { q: "A long speech delivered by a character alone on stage to reveal thoughts is a:", o: ["A. Monologue", "B. Soliloquy", "C. Dialogue", "D. Prologue"] },
+                { q: "The use of words that imitate sounds (e.g., 'buzz') is:", o: ["A. Alliteration", "B. Onomatopoeia", "C. Assonance", "D. Pun"] },
+                { q: "A poem of fourteen lines using a formal rhyme scheme is a:", o: ["A. Ballad", "B. Sonnet", "C. Elegy", "D. Ode"] },
+                { q: "The part of the plot that provides background information is:", o: ["A. Climax", "B. Exposition", "C. Resolution", "D. Falling Action"] },
+                { q: "The term 'Tragic Flaw' refers to a character's:", o: ["A. Physical disability", "B. Shortcoming that leads to downfall", "C. Superpower", "D. Wealth"] },
+                { q: "A narrative device where the story starts 'in the middle of things' is:", o: ["A. Deus ex machina", "B. In medias res", "C. Flashback", "D. Foreshadowing"] },
+                { q: "A comparison between two unlike things using 'as' or 'like' is a:", o: ["A. Metaphor", "B. Simile", "C. Oxymoron", "D. Irony"] },
+                { q: "A brief reference to a person, place, or event of significance is:", o: ["A. Allusion", "B. Euphemism", "C. Paradox", "D. Satire"] },
+                { q: "The \"Antagonist\" in a play is the character who:", o: ["A. Supports the hero", "B. Opposes the protagonist", "C. Narrates", "D. Dies first"] },
+                { q: "\"Alliteration\" is the repetition of:", o: ["A. Vowel sounds", "B. Initial consonant sounds", "C. Whole words", "D. Rhymes"] },
+                { q: "\"Ode\" is a poem usually written in:", o: ["A. Anger", "B. Praise", "C. Sadness", "D. Fear"] },
+                { q: "\"Foreshadowing\" is a technique used to:", o: ["A. Tell the past", "B. Hint at future events", "C. Hide the plot", "D. End the story"] },
+                { q: "A \"Soliloquy\" differs from a \"Monologue\" because the character is:", o: ["A. With others", "B. Alone", "C. Singing", "D. Dancing"] },
+                { q: "\"Irony\" is a literary device used to show:", o: ["A. Agreement", "B. Contrast between expectation and reality", "C. Scientific facts", "D. Math"] },
+                { q: "An \"Elegy\" is a poem written to:", o: ["A. Celebrate a wedding", "B. Lament the dead", "C. Teach a lesson", "D. Make people laugh"] },
+                { q: "The \"Setting\" of a novel refers to:", o: ["A. The names of characters", "B. Time and place", "C. The price", "D. The font"] },
+                { q: "A \"Sonnet\" usually contains:", o: ["A. 10 lines", "B. 14 lines", "C. 20 lines", "D. 100 lines"] },
+                { q: "\"Imagery\" is the use of language to:", o: ["A. Confuse readers", "B. Create mental pictures", "C. Spell words", "D. Bind books"] },
+                { q: "A \"Fable\" is a story that:", o: ["A. Has no characters", "B. Uses animals to teach a moral lesson", "C. Is always true", "D. Is very long"] },
+                { q: "\"Hyperbole\" is a figure of speech involving:", o: ["A. Understatement", "B. Exaggeration for effect", "C. Rhyming", "D. Comparison"] },
+                { q: "The \"Climax\" of a story is:", o: ["A. The beginning", "B. The highest point of tension", "C. The end", "D. The title"] },
+                { q: "\"Metaphor\" is a figure of speech that:", o: ["A. Uses 'like'", "B. Compares two things directly without 'like/as'", "C. Is a type of play", "D. Is a poem"] },
+                { q: "An \"Aside\" in drama is a remark:", o: ["A. Heard by all", "B. Not intended to be heard by other characters on stage", "C. By the audience", "D. In the program"] },
+                { q: "\"Satire\" is a literary work intended to:", o: ["A. Praise", "B. Ridicule or criticize", "C. Bore", "D. Inform"] },
+                { q: "A \"Ballad\" is a type of poem that:", o: ["A. Is very short", "B. Tells a story, often song-like", "C. Has no rhythm", "D. Is for babies"] },
+                { q: "\"Point of View\" in a narrative refers to:", o: ["A. The author's opinion", "B. The perspective from which the story is told", "C. The physical view", "D. The moral"] },
+                { q: "An \"Oxymoron\" is a figure of speech that:", o: ["A. Repeats sounds", "B. Joins contradictory terms", "C. Is a metaphor", "D. Is a play"] },
+                { q: "\"Paradox\" is a statement that:", o: ["A. Is simple", "B. Appears contradictory but may be true", "C. Is a lie", "D. Is a song"] },
+                { q: "The \"Genre\" of a book refers to its:", o: ["A. Weight", "B. Category/type", "C. Color", "D. Author"] },
+                { q: "\"Diction\" in literature refers to:", o: ["A. Word choice", "B. Reading speed", "C. Spelling", "D. Volume"] },
+                { q: "A \"Stanza\" in poetry is:", o: ["A. A single word", "B. A group of lines", "C. A title", "D. A rhyme"] },
+                { q: "\"Personification\" is often used in:", o: ["A. Math books", "B. Poetry and fables", "C. Maps", "D. Recipes"] },
+                { q: "\"Euphemism\" is the use of:", o: ["A. Harsh words", "B. Mild or indirect expressions for harsh ones", "C. Foreign words", "D. Slang"] },
+                { q: "A \"Prologue\" is:", o: ["A. The end", "B. An introductory section", "C. A middle chapter", "D. A back cover"] },
+                { q: "\"Symbolism\" is the use of:", o: ["A. Symbols to represent ideas", "B. Math symbols", "C. Secret codes", "D. Pictures"] },
+                { q: "A \"Comedy\" is a play that:", o: ["A. Ends in death", "B. Is humorous and ends happily", "C. Has no actors", "D. Is always short"] },
+                { q: "\"Tragedy\" is a play that:", o: ["A. Is funny", "B. Ends in disaster or death for the hero", "C. Is about animals", "D. Is a poem"] },
+                { q: "An \"Epilogue\" is:", o: ["A. The beginning", "B. A concluding section", "C. A middle scene", "D. A title"] },
+                { q: "\"Rhyme\" is the:", o: ["A. Length of lines", "B. Correspondence of sound between words", "C. Speed of reading", "D. Author's name"] },
+                { q: "A \"Lyric\" poem:", o: ["A. Tells a war story", "B. Expresses personal emotions", "C. Is 1000 lines long", "D. Has no rhythm"] },
+                { q: "\"Stream of Consciousness\" is a technique that:", o: ["A. Shows logical steps", "B. Portrays a character's continuous flow of thoughts", "C. Is a poem about water", "D. Is a play"] },
+                { q: "\"Synecdoche\" is a figure of speech where:", o: ["A. A part represents the whole", "B. A thing is personified", "C. Like is used", "D. It is funny"] },
+                { q: "\"Metonymy\" involves:", o: ["A. Using a related name for a thing", "B. Rhyming", "C. Acting", "D. Singing"] },
+                { q: "A \"Character Foil\" is:", o: ["A. A hero", "B. A character who contrasts with another", "C. A villain", "D. A narrator"] },
+                { q: "\"Conflict\" in a story can be:", o: ["A. Internal or external", "B. Only physical", "C. Only verbal", "D. Only in plays"] },
+                { q: "\"Tone\" in literature refers to:", o: ["A. The volume", "B. The author's attitude", "C. The font size", "D. The paper quality"] },
+                { q: "\"Mood\" is the:", o: ["A. Author's name", "B. Emotional atmosphere created for the reader", "C. Time of day", "D. Price"] },
+                { q: "A \"Flashback\" is used to:", o: ["A. Predict future", "B. Show past events", "C. Stop the story", "D. End the book"] },
+                { q: "\"Meter\" in poetry refers to:", o: ["A. Length in inches", "B. Rhythmic structure of lines", "C. The title", "D. The ink"] },
+                { q: "\"Rhythm\" is the:", o: ["A. Color of the book", "B. Pattern of stressed and unstressed syllables", "C. Number of pages", "D. Type of paper"] },
+                { q: "\"Assonance\" is the repetition of:", o: ["A. Consonants", "B. Vowel sounds", "C. Rhymes", "D. Titles"] },
+                { q: "\"Consonance\" is the repetition of:", o: ["A. Vowels", "B. Consonant sounds within words", "C. Punctuation", "D. Pictures"] },
+                { q: "\"Pun\" is a:", o: ["A. Serious poem", "B. Play on words", "C. Long novel", "D. Type of stage"] },
+                { q: "\"Allegory\" is a story with:", o: ["A. No meaning", "B. A hidden symbolic meaning", "C. No characters", "D. Only one page"] },
+                { q: "\"Anecdote\" is a:", o: ["A. Long history", "B. Short, interesting story about a real incident", "C. Type of medicine", "D. Poem"] },
+                { q: "\"Archetype\" is a:", o: ["A. Building", "B. Typical example of a person or thing", "C. Secret", "D. Language"] },
+                { q: "\"Bathos\" is a sudden change from:", o: ["A. Happy to sad", "B. Sublime to ridiculous", "C. Loud to soft", "D. Red to blue"] },
+                { q: "\"Blank Verse\" is:", o: ["A. Unrhymed iambic pentameter", "B. Rhymed lines", "C. Empty pages", "D. Short lines"] },
+                { q: "\"Catharsis\" is the:", o: ["A. Death of a hero", "B. Emotional release for the audience", "C. Start of a play", "D. Dressing room"] },
+                { q: "\"Characterization\" is the:", o: ["A. Acting", "B. Creation and development of characters", "C. Printing", "D. Selling of books"] },
+                { q: "\"Cliché\" is an:", o: ["A. Original idea", "B. Overused expression", "C. New word", "D. Error"] },
+                { q: "\"Couplet\" is:", o: ["A. One line", "B. Two rhyming lines", "C. A play", "D. A novel"] },
+                { q: "\"Denouement\" is the:", o: ["A. Start", "B. Final resolution of the plot", "C. Climax", "D. Title"] },
+                { q: "\"Didactic\" literature intends to:", o: ["A. Entertain only", "B. Teach or instruct", "C. Confuse", "D. Insult"] },
+                { q: "\"Dramatic Irony\" is when:", o: ["A. It rains", "B. The audience knows more than the character", "C. Everyone dies", "D. The play is short"] },
+                { q: "\"Enjambment\" is:", o: ["A. A dance", "B. Running over of a line into the next", "C. A rhyme", "D. A title"] },
+                { q: "\"Epic\" is a:", o: ["A. Short poem", "B. Long narrative poem about a hero", "C. Daily news", "D. Joke"] },
+                { q: "\"Epigram\" is a:", o: ["A. Long book", "B. Pithy, clever saying", "C. Weight", "D. Map"] },
+                { q: "\"Epithet\" is a:", o: ["A. Grave", "B. Descriptive phrase for a person", "C. Novel", "D. Song"] },
+                { q: "\"Farce\" is a:", o: ["A. Tragedy", "B. Broad, low comedy", "C. Science book", "D. Poem"] },
+                { q: "\"Free Verse\" has:", o: ["A. Strict rhyme", "B. No regular meter or rhyme", "C. 14 lines", "D. Music"] },
+                { q: "\"Hubris\" is:", o: ["A. Kindness", "B. Excessive pride leading to downfall", "C. Wisdom", "D. Poverty"] },
+                { q: "\"Iambic Pentameter\" has:", o: ["A. 2 beats", "B. 5 iambic feet per line", "C. 100 lines", "D. No rhythm"] },
+                { q: "\"Invective\" is:", o: ["A. Praise", "B. Abusive language", "C. A new invention", "D. A poem"] },
+                { q: "\"Lampoon\" is to:", o: ["A. Praise", "B. Publicly criticize/ridicule", "C. Light a lamp", "D. Sleep"] },
+                { q: "\"Motif\" is a:", o: ["A. Car", "B. Recurring element or idea", "C. Plot hole", "D. Title"] },
+                { q: "\"Nemesis\" is a:", o: ["A. Friend", "B. Just punishment/unbeatable rival", "C. Poem", "D. Play"] },
+                { q: "\"Onomatopoeia\" relates to:", o: ["A. Sight", "B. Sound", "C. Touch", "D. Smell"] },
+                { q: "\"Oxymoron\" example:", o: ["A. Fast car", "B. Deafening silence", "C. Red rose", "D. Big house"] },
+                { q: "\"Parody\" is an:", o: ["A. Original", "B. Imitation for comic effect", "C. Epic", "D. Essay"] },
+                { q: "\"Pastoral\" literature deals with:", o: ["A. Cities", "B. Rural/shepherd life", "C. Space", "D. War"] },
+                { q: "\"Pathos\" appeals to:", o: ["A. Logic", "B. Emotion (pity/sorrow)", "C. Greed", "D. Anger"] },
+                { q: "\"Persona\" is the:", o: ["A. Author", "B. Character/voice assumed by the author", "C. Reader", "D. Publisher"] },
+                { q: "\"Plot\" is the:", o: ["A. Soil", "B. Sequence of events", "C. Price", "D. Cover"] },
+                { q: "\"Quatrain\" is a stanza of:", o: ["A. 2 lines", "B. 4 lines", "C. 10 lines", "D. 1 line"] },
+                { q: "\"Realism\" depicts:", o: ["A. Magic", "B. Life as it is", "C. Space", "D. Dreams"] },
+                { q: "\"Rhetoric\" is the art of:", o: ["A. Running", "B. Persuasive speaking or writing", "C. Painting", "D. Cooking"] },
+                { q: "\"Sarcasm\" uses:", o: ["A. Kindness", "B. Irony to mock or convey contempt", "C. Logic", "D. Silence"] },
+                { q: "\"Simile\" example:", o: ["A. He is a lion", "B. He is like a lion", "C. He is here", "D. He is sleeping"] },
+                { q: "\"Soliloquy\" is common in:", o: ["A. News", "B. Drama", "C. Math", "D. Maps"] },
+                { q: "\"Theme\" is the:", o: ["A. Color", "B. Central idea", "C. Weight", "D. Length"] },
+                { q: "\"Understatement\" is the:", o: ["A. Truth", "B. Making something seem less important than it is", "C. Exaggeration", "D. Lie"] },
+                { q: "\"Verisimilitude\" is the:", o: ["A. Lie", "B. Appearance of being true", "C. Speed", "D. Volume"] },
+                { q: "\"Wit\" is:", o: ["A. Dullness", "B. Keen intelligence/humor", "C. Sadness", "D. Anger"] },
+                { q: "\"Zeugma\" is using a word to:", o: ["A. Rhyme", "B. Apply to two others in different senses", "C. Spell", "D. Act"] },
+                { q: "\"Villanelle\" is a poem of:", o: ["A. 2 lines", "B. 19 lines", "C. 100 lines", "D. 5 lines"] },
+                { q: "\"Terza Rima\" is an:", o: ["A. Italian rhyme scheme", "B. English novel", "C. African play", "D. American song"] },
+                { q: "\"Literature\" is the:", o: ["A. Study of rocks", "B. Written works of artistic merit", "C. Study of stars", "D. Cooking art"] }
+            ]
+        }
+    };
+
+    let currentSubject = '';
+    let currentIdx = 0;
+    let score = 0;
+    let sessionResults = [];
+    let activeQuestions = [];
+    let activeKeys = [];
+    let timerInterval = null;
+    let isTimedMode = false;
+    const TIME_LIMIT = 30;
+
+    function startQuiz(subject) {
+        isTimedMode = document.getElementById('timed-mode-toggle').checked;
+        currentSubject = subject;
+        activeQuestions = [...quizData[subject].questions];
+        activeKeys = [...quizData[subject].keys];
+        resetQuizState();
+    }
+
+    function resetQuizState() {
+        currentIdx = 0;
+        score = 0;
+        sessionResults = [];
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('summary-screen').style.display = 'none';
+        document.getElementById('quiz-ui').style.display = 'block';
+        document.getElementById('timer-display').style.display = isTimedMode ? 'inline' : 'none';
+        updateMastery();
+        loadNextQuestion();
+    }
+
+    function retryMissed() {
+        const missed = sessionResults.filter(res => !res.isCorrect);
+        activeQuestions = missed.map(res => res.originalData);
+        activeKeys = missed.map(res => res.originalKey);
+        resetQuizState();
+    }
+
+    function downloadPDF() {
+        const element = document.querySelector('#summary-screen .quiz-container');
+        const details = document.getElementById('summary-details');
+        const originalMaxHeight = details.style.maxHeight;
+        
+        // Temporarily remove height restriction for full PDF capture
+        details.style.maxHeight = 'none';
+
+        const opt = {
+            margin:       0.5,
+            filename:     `${currentSubject}_Summary_Report.pdf`,
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            details.style.maxHeight = originalMaxHeight;
+        });
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        let timeLeft = TIME_LIMIT;
+        const display = document.getElementById('timer-display');
+        display.innerText = `Time: ${timeLeft}s`;
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            display.innerText = `Time: ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleAnswer(null, null); // Trigger timeout
+            }
+        }, 1000);
+    }
+
+    function loadNextQuestion() {
+        const questions = activeQuestions;
+
+        if (currentIdx >= questions.length) {
+            showSummary();
+            return;
+        }
+
+        const data = questions[currentIdx];
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        
+        feedback.style.display = 'none';
+        nextBtn.style.display = 'none';
+        
+        document.getElementById('question').innerText = data.q;
+        document.getElementById('q-number').innerText = currentIdx + 1;
+        document.getElementById('total-q').innerText = questions.length;
+        document.getElementById('current-score').innerText = score;
+
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+
+        data.o.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleAnswer(opt.charAt(0), btn);
+            optionsDiv.appendChild(btn);
+        });
+
+        if (isTimedMode) startTimer();
+    }
+
+    function handleAnswer(choice, btn) {
+        if (isTimedMode) clearInterval(timerInterval);
+
+        const data = activeQuestions[currentIdx];
+        const correctChar = activeKeys[currentIdx];
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        const isTimedOut = choice === null;
+        const isCorrect = !isTimedOut && choice === correctChar;
+
+        sessionResults.push({
+            q: data.q,
+            isCorrect: isCorrect,
+            userAnswer: isTimedOut ? "Timed Out" : choice,
+            correctAnswer: correctChar,
+            originalData: data,
+            originalKey: correctChar
+        });
+
+        // Disable all buttons after choice
+        allBtns.forEach(b => b.disabled = true);
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            score++;
+            feedback.innerText = "Excellent! That is correct.";
+            feedback.style.backgroundColor = "#d4edda";
+            feedback.style.color = "#155724";
+        } else {
+            if (btn) btn.classList.add('wrong');
+            feedback.innerText = isTimedOut 
+                ? `Time's up! The correct answer was: ${correctChar}`
+                : `Oops! The correct answer was: ${correctChar}`;
+            feedback.style.backgroundColor = "#f8d7da";
+            feedback.style.color = "#721c24";
+            
+            // Highlight the correct one
+            allBtns.forEach(b => {
+                if(b.innerText.startsWith(correctChar)) b.classList.add('correct');
+            });
+        }
+
+        feedback.style.display = 'block';
+        nextBtn.style.display = 'block';
+        currentIdx++;
+        updateMastery();
+    }
+
+    function showSummary() {
+        document.getElementById('quiz-ui').style.display = 'none';
+        const summaryScreen = document.getElementById('summary-screen');
+        summaryScreen.style.display = 'block';
+
+        const statsDiv = document.getElementById('summary-stats');
+        statsDiv.innerText = `Session Complete! Final Score: ${score} / ${sessionResults.length}`;
+
+        // Update Progress Ring
+        const percent = (score / sessionResults.length) * 100;
+        const circle = document.getElementById('summary-progress-circle');
+        const text = document.getElementById('summary-progress-text');
+        const circumference = 408.4; // 2 * PI * 65
+        const offset = circumference - (percent / 100 * circumference);
+        
+        setTimeout(() => {
+            circle.style.strokeDashoffset = offset;
+            text.innerText = Math.round(percent) + "%";
+        }, 100);
+
+        // Show/Hide Retry Button
+        const missedCount = sessionResults.filter(r => !r.isCorrect).length;
+        document.getElementById('retry-missed-btn').style.display = missedCount > 0 ? 'inline-block' : 'none';
+
+        const detailsDiv = document.getElementById('summary-details');
+        detailsDiv.innerHTML = '';
+
+        sessionResults.forEach((res, index) => {
+            const item = document.createElement('div');
+            item.className = `summary-item ${res.isCorrect ? 'correct-item' : 'missed-item'}`;
+            item.innerHTML = `
+                <strong>Question ${index + 1}:</strong> ${res.q}<br>
+                <span style="color: ${res.isCorrect ? 'var(--success)' : 'var(--error)'}">
+                    Your answer: ${res.userAnswer} ${res.isCorrect ? '(Correct)' : '(Incorrect)'}
+                </span>
+                ${!res.isCorrect ? `<br><strong>Correct Answer:</strong> ${res.correctAnswer}` : ''}
+            `;
+            detailsDiv.appendChild(item);
+        });
+    }
+
+    function updateMastery() {
+        // Logic to track overall progress across all questions
+        let total = activeQuestions.length || 100;
+        let progress = (currentIdx / total) * 100;
+        document.getElementById('mastery-percent').innerText = Math.round(progress) + "%";
+    }
+
+    // Daily Inspiration Logic
+    const inspiringQuotes = [
+        "The beautiful thing about learning is that no one can take it away from you. – B.B. King",
+        "Education is the most powerful weapon which you can use to change the world. – Nelson Mandela",
+        "The mind is not a vessel to be filled, but a fire to be kindled. – Plutarch",
+        "Strive for progress, not perfection.",
+        "The only way to do great work is to love what you do. – Steve Jobs",
+        "Believe you can and you're halfway there. – Theodore Roosevelt",
+        "Learning never exhausts the mind. – Leonardo da Vinci",
+        "The future belongs to those who believe in the beauty of their dreams. – Eleanor Roosevelt",
+        "Success is not final, failure is not fatal: it is the courage to continue that counts. – Winston Churchill",
+        "Your education is a dress rehearsal for a life that is yours to lead. – Nora Ephron"
+    ];
+
+    function displayDailyInspiration() {
+        const today = new Date();
+        const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+        const quoteIndex = dayOfYear % inspiringQuotes.length;
+        document.getElementById('daily-inspiration').innerText = inspiringQuotes[quoteIndex];
+    }
+
+    // Initialize daily inspiration on page load
+    displayDailyInspiration();
+
+    // Billboard Advertising Logic
+    const featuredNotes = [
+        "📈 Market Equilibrium Analysis",
+        "🏛️ Government: Political Parties",
+        "🗳️ Political Parties Sec 1",
+        "📖 Elements of Literature (Prof NK)",
+        "🔖 Intro to Literature LMD 1",
+        "🖋️ Lit-In-English Year 1 Sec 1",
+        "📋 Key Literary Definitions",
+        "⚖️ POL 424: Power & Systems",
+        "☀️ African Kills Her Sun",
+        "📊 Economics Module 08",
+        "📘 Pol. Parties Handbook (EISA)",
+        "📉 Market Forces & Equilibrium"
+    ];
+
+    let billboardIdx = 0;
+    function rotateBillboard() {
+        const textEl = document.getElementById('billboard-text');
+        textEl.style.opacity = 0;
+        setTimeout(() => {
+            textEl.innerText = featuredNotes[billboardIdx];
+            textEl.style.opacity = 1;
+            billboardIdx = (billboardIdx + 1) % featuredNotes.length;
+        }, 500);
+    }
+
+    let billboardRotationInterval;
+    function startBillboardRotation() {
+        billboardRotationInterval = setInterval(rotateBillboard, 3500);
+        rotateBillboard(); // Initial display
+    }
+
+    // Quick Quiz Logic
+    let currentQuickQuizQuestion = null;
+    let currentQuickQuizCorrectAnswer = '';
+
+    function startQuickQuiz() {
+        clearInterval(billboardRotationInterval); // Stop billboard rotation
+        document.getElementById('billboard-ad-content').style.display = 'none';
+        document.getElementById('quick-quiz-content').style.display = 'block';
+        loadRandomQuickQuizQuestion();
+    }
+
+    function endQuickQuiz() {
+        document.getElementById('quick-quiz-content').style.display = 'none';
+        document.getElementById('billboard-ad-content').style.display = 'block';
+        startBillboardRotation(); // Resume billboard rotation
+    }
+
+    function loadRandomQuickQuizQuestion() {
+        const subjects = Object.keys(quizData);
+        const randomSubjectKey = subjects[Math.floor(Math.random() * subjects.length)];
+        const subjectQuestions = quizData[randomSubjectKey].questions;
+        const subjectKeys = quizData[randomSubjectKey].keys;
+
+        const randomIndex = Math.floor(Math.random() * subjectQuestions.length);
+        currentQuickQuizQuestion = subjectQuestions[randomIndex];
+        currentQuickQuizCorrectAnswer = subjectKeys[randomIndex];
+
+        const questionEl = document.getElementById('quick-quiz-question');
+        const optionsDiv = document.getElementById('quick-quiz-options');
+        const feedbackEl = document.getElementById('quick-quiz-feedback');
+        const nextBtn = document.getElementById('quick-quiz-next-btn');
+
+        questionEl.innerText = currentQuickQuizQuestion.q;
+        optionsDiv.innerHTML = '';
+        feedbackEl.innerText = '';
+        nextBtn.style.display = 'none';
+
+        currentQuickQuizQuestion.o.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleQuickQuizAnswer(opt.charAt(0), btn);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function handleQuickQuizAnswer(choice, btn) {
+        const options = document.querySelectorAll('#quick-quiz-options .option-btn');
+        options.forEach(optBtn => optBtn.disabled = true); // Disable all options
+
+        const feedbackEl = document.getElementById('quick-quiz-feedback');
+        const nextBtn = document.getElementById('quick-quiz-next-btn');
+
+        if (choice === currentQuickQuizCorrectAnswer) {
+            btn.classList.add('correct');
+            const encouragingMessages = [
+                "Excellent! Keep up the great work!",
+                "Fantastic! You're on fire!",
+                "Spot on! Your knowledge is growing!",
+                "Brilliant! That's a perfect answer!",
+                "Amazing! You've got this!"
+            ];
+            feedbackEl.innerText = encouragingMessages[Math.floor(Math.random() * encouragingMessages.length)];
+            feedbackEl.style.color = varColors.success;
+        } else {
+            btn.classList.add('wrong');
+            feedbackEl.innerText = `Incorrect. The answer was ${currentQuickQuizCorrectAnswer}.`;
+            feedbackEl.style.color = varColors.error;
+            // Highlight correct answer
+            options.forEach(optBtn => {
+                if (optBtn.innerText.charAt(0) === currentQuickQuizCorrectAnswer) {
+                    optBtn.classList.add('correct');
+                }
+            });
+        }
+        nextBtn.style.display = 'block';
+    }
+
+    // Inspiration Billboard Logic
+    const inspirationLibrary = [
+        { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+        { text: "Success is not final, failure is not fatal: It is the courage to continue that counts.", author: "Winston Churchill" },
+        { text: "A little progress each day adds up to big results.", author: "Satya Nani" },
+        { text: "Never give up. No matter what is going on. Never give up.", author: "Daily Reminder" }
+    ];
+
+    let quoteIdx = 0;
+    function rotateInspiration() {
+        const textEl = document.getElementById('quote-text');
+        const authorEl = document.getElementById('quote-author');
+        const billboardEl = document.getElementById('inspiration-billboard');
+        
+        textEl.style.opacity = 0;
+        authorEl.style.opacity = 0;
+
+        setTimeout(() => {
+            const current = inspirationLibrary[quoteIdx];
+            textEl.innerText = `"${current.text}"`;
+            authorEl.innerText = current.author ? `— ${current.author}` : "";
+            
+            // Switch to golden pulse if the quote contains "Never give up"
+            if (current.text.includes("Never give up")) {
+                billboardEl.classList.add('golden-pulse');
+            } else {
+                billboardEl.classList.remove('golden-pulse');
+            }
+
+            textEl.style.opacity = 1;
+            authorEl.style.opacity = 1;
+            
+            quoteIdx = (quoteIdx + 1) % inspirationLibrary.length;
+        }, 800);
+    }
+
+    setInterval(rotateInspiration, 6000); // Change quote every 6 seconds
+    rotateInspiration(); // Initial call
+
+    // Helper to get CSS variables
+    const varColors = {
+        success: getComputedStyle(document.documentElement).getPropertyValue('--success').trim(),
+        error: getComputedStyle(document.documentElement).getPropertyValue('--error').trim()
+    };
+
+    // Initial setup
+    startBillboardRotation();
+</script>
+<script>
+    // Dark Mode Logic for dashboard.html
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const blurToggle = document.getElementById('blur-toggle');
+    const brightnessSlider = document.getElementById('brightness-slider');
+    const bgLayer = document.getElementById('background-layer');
+
+    function applyBrightnessPreference() {
+        const brightness = localStorage.getItem('bgBrightness') || '1';
+        bgLayer.style.setProperty('--brightness-val', brightness);
+        brightnessSlider.value = brightness;
+    }
+
+    function applyBlurPreference() {
+        if (localStorage.getItem('bgBlur') === 'enabled') {
+            bgLayer.classList.add('blurred');
+            blurToggle.checked = true;
+        } else {
+            bgLayer.classList.remove('blurred');
+            blurToggle.checked = false;
+        }
+    }
+
+    function applyDarkModePreference() {
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        } else {
+            document.body.classList.remove('dark-mode');
+            darkModeToggle.checked = false;
+        }
+    }
+
+    function checkWelcomeToast() {
+        const toast = document.getElementById('welcome-toast');
+        if (localStorage.getItem('showLoginToast') === 'true') {
+            toast.style.display = 'block';
+            localStorage.removeItem('showLoginToast');
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.8s ease';
+                setTimeout(() => toast.style.display = 'none', 800);
+            }, 4000);
+        }
+    }
+
+    function logout() {
+        document.getElementById('logout-modal').style.display = 'block';
+    }
+
+    function closeLogoutModal() {
+        document.getElementById('logout-modal').style.display = 'none';
+    }
+
+    function confirmLogout() {
+        localStorage.removeItem('showLoginToast');
+        window.location.href = 'index.html';
+    }
+
+    // Close if clicking outside modal content
+    window.addEventListener('click', (event) => {
+        const modal = document.getElementById('logout-modal');
+        if (event.target == modal) {
+            closeLogoutModal();
+        }
+    });
+
+    darkModeToggle.addEventListener('change', () => {
+        if (darkModeToggle.checked) localStorage.setItem('darkMode', 'enabled');
+        else localStorage.setItem('darkMode', 'disabled');
+        applyDarkModePreference();
+    });
+
+    blurToggle.addEventListener('change', () => {
+        if (blurToggle.checked) localStorage.setItem('bgBlur', 'enabled');
+        else localStorage.setItem('bgBlur', 'disabled');
+        applyBlurPreference();
+    });
+
+    brightnessSlider.addEventListener('input', () => {
+        const val = brightnessSlider.value;
+        localStorage.setItem('bgBrightness', val);
+        bgLayer.style.setProperty('--brightness-val', val);
+    });
+
+    applyDarkModePreference(); // Apply preference on initial load
+    applyBlurPreference(); // Apply blur on load
+    applyBrightnessPreference(); // Apply brightness on load
+    checkWelcomeToast(); // Run welcome logic
+</script>
+
+</body>
+</html>
