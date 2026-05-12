@@ -24,7 +24,7 @@ This project is designed to be hosted as a static site.
 2. Go to **Settings** > **Pages** in your GitHub repository.
 3. Under **Build and deployment**, set the source to "Deploy from a branch".
 4. Select the `main` (or `master`) branch and the `/ (root)` folder.
-5. Click **Save**. Your vault will be live at `https://oscar-v-htu.github.io/study-vault02/`.
+5. Click **Save**. Your vault will be live at `https://oscar-v-htu.github.io/study-vault/`.
 
 ## Setup
 1. Clone the repository.
