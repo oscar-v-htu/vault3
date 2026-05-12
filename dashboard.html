@@ -56,6 +56,7 @@
             color: white;
             padding: 20px;
             position: fixed;
+            overflow-y: auto;
             transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -92,7 +93,7 @@
         .main-content {
             margin-left: 290px;
             padding: 40px;
-            width: 100%;
+            flex: 1;
         }
 
         .quiz-container {
@@ -455,6 +456,26 @@
         body.dark-mode .quick-quiz-options .option-btn:hover {
             background: var(--accent);
             border-color: var(--accent);
+        }
+
+        /* Mobile Responsiveness Fix */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+                padding: 15px;
+                box-sizing: border-box;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
         }
 
         /* Custom Modal Styles */

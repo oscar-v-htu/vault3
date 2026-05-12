@@ -1,4 +1,4 @@
-# General Arts Study Vault02
+# General Arts Study Vault
 
 A high-end, interactive study portal designed for general arts students. Featuring a customized dashboard, progress tracking for academic notes, and an integrated exam engine.
 
@@ -20,7 +20,7 @@ A high-end, interactive study portal designed for general arts students. Featuri
 This project is designed to be hosted as a static site.
 
 ### Deployment via GitHub Pages:
-1. Push this folder to your repository: `https://github.com/oscar-v-htu/study-vault02.git`.
+1. Push this folder to your repository: `https://github.com/oscar-v-htu/study-vault.git`.
 2. Go to **Settings** > **Pages** in your GitHub repository.
 3. Under **Build and deployment**, set the source to "Deploy from a branch".
 4. Select the `main` (or `master`) branch and the `/ (root)` folder.

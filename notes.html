@@ -18,11 +18,23 @@
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--light);
-            background-color: #e0f2f7; /* Glowing background */
-            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 4px); /* Subtle pattern */
             margin: 0;
             padding: 40px;
+            min-height: 100vh;
+            background-color: transparent;
+        }
+        /* Consistent Background Layer */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(rgba(244, 247, 246, 0.8), rgba(244, 247, 246, 0.8)), url('52881.jpg') no-repeat center 15% fixed;
+            background-size: cover;
+            transition: filter 0.3s ease;
+            filter: brightness(var(--brightness-val, 1));
         }
         .header {
             display: flex;
@@ -55,7 +67,7 @@
         .reset-btn:hover { background: #c0392b; }
         .notes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 25px;
         }
         .note-card {
@@ -143,12 +155,26 @@
             }
         }
 
+        /* Mobile Responsiveness Fix */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+
 
         /* Dark Mode Styles */
         body.dark-mode {
-            background-color: #1a1a1a;
-            background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px);
             color: #e0e0e0;
+        }
+        body.dark-mode .bg-layer {
+            background: linear-gradient(rgba(26, 37, 47, 0.85), rgba(26, 37, 47, 0.85)), url('52881.jpg') no-repeat center 15% fixed;
+            background-size: cover;
         }
         body.dark-mode .header {
             border-bottom-color: #666;
