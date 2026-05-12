@@ -4,14 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | General Arts Study Vault</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
     <style>
         :root {
             --primary: #2c3e50;
-            --secondary: #34495e;
             --accent: #3498db;
-            --success: #27ae60;
-            --light: #f4f7f6;
+            --blur-amount: 0px;
+            --brightness-val: 1;
         }
 
         body {
@@ -21,24 +19,32 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: var(--light); /* Fallback for no image/dark mode */
-            position: relative;
+            background-color: var(--primary);
             overflow: hidden;
         }
 
         .bg-layer {
-            background: url('52881.jpg') no-repeat center center fixed;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('52881.jpg');
+            background-repeat: no-repeat;
             background-size: cover;
-            transition: filter 0.3s ease, transform 0.5s ease;
-            filter: blur(var(--blur-amount, 0px)) brightness(var(--brightness-val, 1));
+            /* Focus on the upper part of the image where the face is usually located */
+            background-position: center 15%; 
+            transition: filter 0.3s ease;
+            filter: blur(var(--blur-amount)) brightness(var(--brightness-val));
+            z-index: -1;
         }
 
+        /* Clean overlay without the distracting lines */
         .bg-layer::before {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(244, 247, 246, 0.6); /* Light mode overlay */
-            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 4px);
+            background: rgba(44, 62, 80, 0.3); 
             z-index: 1;
         }
 
@@ -46,203 +52,100 @@
             position: relative;
             z-index: 2;
             width: 90%;
-            max-width: 420px;
-            padding: 50px 40px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(15px);
-            border-radius: 20px;
-            border: 1px solid rgba(52, 152, 219, 0.3);
-            box-shadow: 0 0 30px rgba(52, 152, 219, 0.6), 0 0 60px rgba(52, 152, 219, 0.3); /* Default glow */
-            opacity: 0;
-            animation: cardFadeIn 1.2s ease-out forwards, pulse-glow 3s infinite alternate ease-in-out;
+            max-width: 400px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
             text-align: center;
             color: white;
-        }
-        @keyframes cardFadeIn {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            animation: fadeIn 0.8s ease-out;
         }
 
-        @keyframes entry-glow {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes pulse-glow {
-            from { box-shadow: 0 0 30px rgba(52, 152, 219, 0.5); }
-            to { box-shadow: 0 0 50px rgba(52, 152, 219, 0.8); }
-        }
+        h1 { font-size: 1.5rem; margin-bottom: 8px; letter-spacing: 1px; }
+        .subtitle { font-size: 0.9rem; margin-bottom: 30px; opacity: 0.8; }
 
-        h1 { font-size: 1.6rem; margin-bottom: 5px; letter-spacing: 1px; color: white; text-shadow: 0 0 10px rgba(52, 152, 219, 0.5); }
-        .subtitle { font-size: 0.95rem; margin-bottom: 35px; color: #bdc3c7; }
-
-        .form-group { margin-bottom: 22px; text-align: left; }
-        label { display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 600; color: #ecf0f1; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
 
         input {
             width: 100%;
-            padding: 14px;
-            border-radius: 10px;
+            padding: 12px;
+            border-radius: 12px;
             border: 1px solid rgba(255,255,255,0.2);
             background: rgba(255,255,255,0.05);
             color: white;
-            font-size: 1rem;
-            box-sizing: border-box;
             outline: none;
-            transition: 0.3s;
+            box-sizing: border-box;
         }
 
-        input:focus {
-            border-color: var(--accent);
-            background: rgba(255,255,255,0.12);
-            box-shadow: 0 0 15px rgba(52, 152, 219, 0.4);
-        }
+        input:focus { border-color: var(--accent); background: rgba(255,255,255,0.1); }
 
         .login-btn {
             width: 100%;
             padding: 14px;
-            margin-top: 15px;
             background: var(--accent);
             border: none;
             color: white;
             font-weight: 700;
-            font-size: 1.1rem;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            transition: 0.2s;
         }
 
-        .login-btn:hover {
-            background: #2980b9;
-            transform: scale(1.02);
-            box-shadow: 0 0 20px rgba(52, 152, 219, 0.6);
-        }
+        .login-btn:hover { background: #2980b9; transform: scale(1.01); }
 
-        /* Stunning Theme Toggle Switch */
-        .theme-switch-wrapper {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 25px;
-            gap: 12px;
-            font-size: 0.85rem;
-            color: #bdc3c7;
-        }
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 22px;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(255,255,255,0.1);
-            transition: .4s;
-            border-radius: 34px;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 14px; width: 14px;
-            left: 4px; bottom: 3px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--accent); }
-        input:checked + .slider:before { transform: translateX(20px); }
+        .controls { margin-top: 30px; font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+        .control-item { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+        
+        input[type="range"] { width: 60%; cursor: pointer; }
 
-        .dark-mode .theme-switch-wrapper { color: #95a5a6; }
-
-        /* Dark Mode Styles */
-        body.dark-mode {
-            background-color: #1a1a1a;
-            background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px);
-            background-color: #000;
-        }
-
-        body.dark-mode::before {
-            background: rgba(0, 0, 0, 0.7);
-            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 4px);
-        }
-
-        .dark-mode .blur-bg {
-            filter: blur(30px) brightness(0.3);
-        }
-
-        .dark-mode .glass-card {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(52, 152, 219, 0.2);
-            box-shadow: 0 0 30px rgba(52, 152, 219, 0.5), 0 0 50px rgba(52, 152, 219, 0.2);
-        }
-
-        .dark-mode h1 {
-            color: #e0e0e0;
-            text-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
-        }
-
-        .dark-mode .subtitle {
-            color: #95a5a6;
-        }
-
-        .dark-mode label {
-            color: #bdc3c7;
-        }
-
-        .dark-mode input {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #e0e0e0;
-        }
-
-        .dark-mode input:focus {
-            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
-        }
+        body.dark-mode .bg-layer::before { background: rgba(0, 0, 0, 0.6); }
     </style>
 </head>
 <body>
 
+<div id="background-layer" class="bg-layer"></div>
+
 <div class="login-container">
-    <h1>GENERAL ARTS STUDY VAULT</h1>
-    <p class="subtitle">Princess | TryHands-On Assessment Hub</p>
+    <h1>STUDY VAULT</h1>
+    <p class="subtitle">Princess | TryHands-On Assessment</p>
 
     <form onsubmit="handleLogin(event)">
         <div class="form-group">
-            <label>Student Access Key</label>
-            <input type="text" placeholder="Enter Username" required>
+            <label>Access Key</label>
+            <input type="text" placeholder="Username" required>
         </div>
         <div class="form-group">
-            <label>Mastery Password</label>
-            <input type="password" placeholder="Enter Password" required>
+            <label>Password</label>
+            <input type="password" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="login-btn">Enter Study Vault</button>
+        <button type="submit" class="login-btn">Sign In</button>
 
-        <div class="theme-switch-wrapper">
-            <span>Light</span>
-            <label class="switch">
+        <div class="controls">
+            <div class="control-item">
+                <span>Dark Mode</span>
                 <input type="checkbox" id="theme-toggle">
-                <span class="slider"></span>
-            </label>
-            <span>Dark</span>
-        </div>
-        
-        <div class="option-control">
-            <label><input type="checkbox" id="blur-toggle"> Background Blur</label>
-        </div>
-        <div class="option-control">
-            <label style="display: block; margin-bottom: 8px;">Bg Brightness</label>
-            <input type="range" id="brightness-slider" min="0.2" max="1.5" step="0.05" value="1">
+            </div>
+            <div class="control-item">
+                <span>Blur</span>
+                <input type="checkbox" id="blur-toggle">
+            </div>
+            <div class="control-item">
+                <span style="flex-shrink: 0;">Brightness</span>
+                <input type="range" id="brightness-slider" min="0.2" max="1.5" step="0.05" value="1">
+            </div>
         </div>
     </form>
 </div>
-
-<div id="background-layer" class="bg-layer"></div>
 
 <script>
     const themeToggle = document.getElementById('theme-toggle');
@@ -250,78 +153,43 @@
     const brightnessSlider = document.getElementById('brightness-slider');
     const bgLayer = document.getElementById('background-layer');
 
-    function playSwitchSound() {
-        try {
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            oscillator.type = 'sine';
-            oscillator.frequency.setValueAtTime(themeToggle.checked ? 660 : 880, audioCtx.currentTime);
-            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            oscillator.start();
-            oscillator.stop(audioCtx.currentTime + 0.15);
-        } catch (e) { console.log("Audio feedback enabled."); }
-    }
-
-    function applyBrightnessPreference() {
-        const brightness = localStorage.getItem('bgBrightness') || '1';
-        bgLayer.style.setProperty('--brightness-val', brightness);
-        brightnessSlider.value = brightness;
-    }
-
-    function applyBlurPreference() {
-        if (localStorage.getItem('bgBlur') === 'enabled') {
-            bgLayer.classList.add('blurred');
-            blurToggle.checked = true;
-        } else {
-            bgLayer.classList.remove('blurred');
-            blurToggle.checked = false;
-        }
-    }
-
-    function applyDarkModePreference() {
-        if (localStorage.getItem('darkMode') === 'enabled') {
-            document.body.classList.add('dark-mode');
-            themeToggle.checked = true;
-        } else {
-            document.body.classList.remove('dark-mode');
-            themeToggle.checked = false;
-        }
-    }
-
+    // Persistence Logic
     themeToggle.addEventListener('change', () => {
-        playSwitchSound();
-        if (themeToggle.checked) {
-            localStorage.setItem('darkMode', 'enabled');
-        } else {
-            localStorage.setItem('darkMode', 'disabled');
-        }
-        applyDarkModePreference();
+        document.body.classList.toggle('dark-mode', themeToggle.checked);
+        localStorage.setItem('darkMode', themeToggle.checked ? 'on' : 'off');
+    });
+
+    blurToggle.addEventListener('change', () => {
+        bgLayer.style.setProperty('--blur-amount', blurToggle.checked ? '20px' : '0px');
+        localStorage.setItem('bgBlur', blurToggle.checked ? 'on' : 'off');
+    });
+
+    brightnessSlider.addEventListener('input', () => {
+        bgLayer.style.setProperty('--brightness-val', brightnessSlider.value);
+        localStorage.setItem('bgBrightness', brightnessSlider.value);
     });
 
     function handleLogin(event) {
         event.preventDefault();
         const btn = document.querySelector('.login-btn');
-        btn.innerText = "Synchronizing...";
-        btn.style.background = "#27ae60";
-
-        // Set flag to show welcome toast on the dashboard
-        localStorage.setItem('showLoginToast', 'true');
-        
-        setTimeout(() => {
-            window.location.href = 'dashboard.html';
-        }, 1000);
+        btn.innerText = "Authenticating...";
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        applyDarkModePreference();
-        applyBlurPreference();
-        applyBrightnessPreference();
-    });
+    // Load saved preferences
+    window.onload = () => {
+        if (localStorage.getItem('darkMode') === 'on') {
+            themeToggle.checked = true;
+            document.body.classList.add('dark-mode');
+        }
+        if (localStorage.getItem('bgBlur') === 'on') {
+            blurToggle.checked = true;
+            bgLayer.style.setProperty('--blur-amount', '20px');
+        }
+        const savedBright = localStorage.getItem('bgBrightness') || '1';
+        brightnessSlider.value = savedBright;
+        bgLayer.style.setProperty('--brightness-val', savedBright);
+    };
 </script>
-
 </body>
 </html>
