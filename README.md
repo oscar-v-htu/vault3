@@ -20,11 +20,11 @@ A high-end, interactive study portal designed for general arts students. Featuri
 This project is designed to be hosted as a static site.
 
 ### Deployment via GitHub Pages:
-1. Push this folder to your repository: `https://github.com/oscar-v-htu/study-vault.git`.
+1. Push this folder to your repository: `https://github.com/oscar-v-htu/vault3.git`.
 2. Go to **Settings** > **Pages** in your GitHub repository.
 3. Under **Build and deployment**, set the source to "Deploy from a branch".
 4. Select the `main` (or `master`) branch and the `/ (root)` folder.
-5. Click **Save**. Your vault will be live at `https://oscar-v-htu.github.io/study-vault/`.
+5. Click **Save**. Your vault will be live at `https://oscar-v-htu.github.io/vault3/`.
 
 ## Setup
 1. Clone the repository.

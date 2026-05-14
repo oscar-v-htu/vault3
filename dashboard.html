@@ -38,6 +38,12 @@
             background-size: cover;
             transition: filter 0.3s ease, transform 0.5s ease;
             filter: blur(var(--blur-amount, 0px)) brightness(var(--brightness-val, 1));
+            animation: cinematicPan 25s infinite alternate ease-in-out;
+        }
+
+        @keyframes cinematicPan {
+            from { background-position: center 12%; }
+            to { background-position: center 18%; }
         }
 
         .bg-layer.blurred {
@@ -458,6 +464,13 @@
             border-color: var(--accent);
         }
 
+        /* Mobile Background Optimization */
+        @media (max-width: 768px) {
+            .bg-layer {
+                background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35)), url('52881-mobile.jpg');
+            }
+        }
+
         /* Mobile Responsiveness Fix */
         @media (max-width: 768px) {
             body {
@@ -471,6 +484,9 @@
                 border-bottom: 1px solid rgba(255, 255, 255, 0.4);
                 padding: 15px;
                 box-sizing: border-box;
+            }
+            body.dark-mode .bg-layer {
+                background-image: linear-gradient(rgba(26, 37, 47, 0.75), rgba(26, 37, 47, 0.75)), url('52881-mobile.jpg');
             }
             .main-content {
                 margin-left: 0;
